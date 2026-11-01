@@ -1,26 +1,28 @@
 ---
-description: Codex / Agent 项目脚手架结构 — 新建 Codex 类项目时的目录、职责分离与交付约定
+description: Agent 项目脚手架结构 — 新建以 Agent 编排为主的项目时的目录、职责分离与交付约定
 alwaysApply: true
 ---
 
-# Codex 项目创建结构
+# Agent 项目创建结构
 
-**适用**：用户要求「创建 / 初始化 Codex 项目」「搭 Agent 工作区脚手架」，或仓库以 Codex/多 Agent 编排为主（含 `codex.config.json`、`CODEX.md`、本地 `skills/` + `agents/`）。
+**适用**：用户要求「创建 / 初始化 Agent 项目」「搭 Agent 工作区脚手架」，或仓库以多 Agent 编排为主（含 `AGENTS.md`、本地 `skills/` + `agents/`）。
 
 **不适用**：普通应用仓库（Next.js / 纯库等）— 用现有 `global-nextjs-saas-*` 与项目本地规则。
+
+本机 agent：Cursor / WorkBuddy / DeepSeek Harness，三者都会读仓库根的 `AGENTS.md`（WorkBuddy 还读 `CODEBUDDY.md`），所以项目入口统一用 `AGENTS.md`。
 
 ## 标准树
 
 ```
-my-codex-project/
+my-agent-project/
 ├── README.md              # 项目说明（快速理解）
-├── CODEX.md               # Codex 用法与约定
+├── AGENTS.md              # 项目入口：约定、命令、目录说明（所有 agent 都读）
 ├── .gitignore
 ├── .env.example           # 环境变量模板（无密钥）
-├── codex.config.json      # 模型、权限、路径等配置
+├── agent.config.json      # 模型、权限、路径等配置
 ├── package.json           # 依赖与 scripts
 ├── scripts/               # 运维脚本
-│   ├── run_codex.sh
+│   ├── run_agent.sh
 │   ├── init_project.sh
 │   └── deploy.sh
 ├── commands/              # 自定义命令（.md）
@@ -29,7 +31,7 @@ my-codex-project/
 │   └── report.md
 ├── skills/                # 可复用能力（每技能一目录）
 │   ├── <skill-name>/
-│   │   └── skill.md
+│   │   └── SKILL.md
 │   └── ...
 ├── agents/                # 专职 Agent 定义
 │   ├── data-agent.md
@@ -61,13 +63,13 @@ my-codex-project/
 ## 创建时必须做
 
 1. 建齐根文件与六大目录；`output/` 子目录写入 `.gitignore` 策略（可忽略内容、保留 `.gitkeep`）。
-2. `CODEX.md` 写清：如何跑 `scripts/run_codex.sh`、命令入口、skills/agents 约定。
+2. `AGENTS.md` 写清：如何跑 `scripts/run_agent.sh`、命令入口、skills/agents 约定。
 3. `memory/rules.md` 写项目级约定；关键决策追加到 `memory/decisions.md`。
 4. `.env.example` 只列变量名与说明；真实密钥不进仓库。
 5. 生成物一律进 `output/`，禁止散落在根目录或 `skills/` 旁。
 
 ## 与本机全局规范的关系
 
-- 本机全局 skills / rules 仍走 `global-agent-manifest` / `global-skills-evolution`。
-- 项目内 `skills/`、`agents/`、`memory/` 是**仓库本地**编排层；不替代 `~/.claude/skills`。
+- 本机全局 skills / rules 走 `global-agent-manifest` / `global-skills-evolution`。
+- 项目内 `skills/`、`agents/`、`memory/` 是**仓库本地**编排层；不替代 `~/.agents/skills`。
 - 同步全局标准：`~/Documents/code/rule/sync-global-agent-standards.sh`

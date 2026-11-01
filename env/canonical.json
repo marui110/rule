@@ -1,22 +1,21 @@
 {
   "version": 1,
   "python": {
-    "interpreter": "/usr/bin/python3",
-    "binDir": "/usr/bin"
+    "interpreter": "/Users/rui/.local/bin/python3",
+    "binDir": "/Users/rui/.local/bin",
+    "manager": "uv",
+    "version": "3.15.0"
   },
   "node": {
     "binary": "/opt/homebrew/bin/node",
     "binDir": "/opt/homebrew/bin"
   },
-  "path": "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin",
+  "path": "/Users/rui/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin",
   "terminalEnvOsx": {
-    "PATH": "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+    "PATH": "/Users/rui/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
   },
-  "claudeEnv": {
-    "PATH": "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
-  },
-  "vscodeKeys": {
-    "python.defaultInterpreterPath": "/usr/bin/python3",
+  "cursorKeys": {
+    "python.defaultInterpreterPath": "/Users/rui/.local/bin/python3",
     "typescript.tsserver.nodePath": "/opt/homebrew/bin/node",
     "npm.nodePath": "/opt/homebrew/bin/node"
   }

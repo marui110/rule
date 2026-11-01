@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
-"""Sync MCP servers from canonical config to Cursor, Claude Code, Codex, VS Code."""
+"""Sync MCP servers from canonical config to Cursor and WorkBuddy.
+
+本机 agent：Cursor / WorkBuddy / DeepSeek Harness。
+DeepSeek Harness 的 MCP 由它自己的配置层（cordis profile patch / 设置页）管理，
+不落普通 JSON 文件，故不参与自动部署。
+"""
 
 from __future__ import annotations
 
 import argparse
 import json
 import os
-import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -17,16 +21,7 @@ CANONICAL_PATH = RULE_REPO / "mcp" / "canonical.json"
 SECRETS_PATH = RULE_REPO / "mcp" / "secrets.local.json"
 
 CURSOR_MCP = HOME / ".cursor" / "mcp.json"
-CLAUDE_JSON = HOME / ".claude.json"
-CODEX_CONFIG = HOME / ".codex" / "config.toml"
-VSCODE_MCP = (
-    HOME
-    / "Library"
-    / "Application Support"
-    / "Code"
-    / "User"
-    / "mcp.json"
-)
+WORKBUDDY_MCP = HOME / ".workbuddy" / "mcp.json"
 
 IMPORT_SOURCES = {
     "cursor": CURSOR_MCP,
@@ -42,9 +37,16 @@ def load_json(path: Path) -> dict[str, Any]:
 
 def save_json(path: Path, data: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("w", encoding="utf-8") as handle:
-        json.dump(data, handle, indent=2, ensure_ascii=False)
-        handle.write("\n")
+    try:
+        with path.open("w", encoding="utf-8") as handle:
+            json.dump(data, handle, indent=2, ensure_ascii=False)
+            handle.write("\n")
+    except PermissionError:
+        owner = path.owner() if path.exists() else "?"
+        raise SystemExit(
+            f"error: 无权写入 {path}（owner={owner}）。\n"
+            f"  修复：sudo chown \"$(whoami)\" \"{path}\""
+        )
 
 
 def normalize_server(name: str, server: dict[str, Any]) -> dict[str, Any]:
@@ -153,14 +155,15 @@ def to_cursor(server: dict[str, Any]) -> dict[str, Any]:
     return payload
 
 
-
-
-def to_claude(server: dict[str, Any]) -> dict[str, Any]:
+def to_workbuddy(server: dict[str, Any]) -> dict[str, Any]:
+    """WorkBuddy 与 Cursor 同族：`mcpServers` + 显式 type（stdio / http）。"""
     if server["transport"] == "http":
         payload: dict[str, Any] = {
             "type": "http",
             "url": server["url"],
         }
+        if server.get("headers"):
+            payload["headers"] = server["headers"]
     else:
         payload = {
             "type": "stdio",
@@ -173,24 +176,6 @@ def to_claude(server: dict[str, Any]) -> dict[str, Any]:
         payload["disabled"] = server["disabled"]
     if "timeout" in server:
         payload["timeout"] = server["timeout"]
-    return payload
-
-
-def to_vscode(server: dict[str, Any]) -> dict[str, Any]:
-    """VS Code Copilot MCP uses `servers` + explicit type."""
-    if server["transport"] == "http":
-        payload: dict[str, Any] = {
-            "type": "http",
-            "url": server["url"],
-        }
-    else:
-        payload = {
-            "type": "stdio",
-            "command": server["command"],
-            "args": server.get("args", []),
-        }
-    if server.get("env"):
-        payload["env"] = server["env"]
     return payload
 
 
@@ -207,84 +192,18 @@ def deploy_cursor(servers: dict[str, Any], options: dict[str, Any], version: int
     print(f"deploy: cursor -> {CURSOR_MCP} ({len(payload['mcpServers'])} server(s))")
 
 
-
-
-def deploy_claude(servers: dict[str, Any]) -> None:
-    if not CLAUDE_JSON.exists():
-        print(f"deploy: skip claude (missing {CLAUDE_JSON})")
-        return
-
-    config = load_json(CLAUDE_JSON)
-    config["mcpServers"] = {
-        name: to_claude(server)
-        for name, server in servers.items()
-    }
-    save_json(CLAUDE_JSON, config)
-    print(f"deploy: claude -> {CLAUDE_JSON} ({len(config['mcpServers'])} server(s))")
-
-
-def render_codex_toml_block(name: str, server: dict[str, Any]) -> str:
-    lines = [f"[mcp_servers.{name}]"]
-    if server["transport"] == "http":
-        lines.append('type = "http"')
-        lines.append(f'url = "{server["url"]}"')
-    else:
-        lines.append(f'command = "{server["command"]}"')
-        args = server.get("args", [])
-        args_literal = ", ".join(json.dumps(arg) for arg in args)
-        lines.append(f"args = [{args_literal}]")
-    if server.get("env"):
-        for key, value in server["env"].items():
-            lines.append(f'env.{key} = {json.dumps(value)}')
-    return "\n".join(lines)
-
-
-def strip_codex_mcp_sections(text: str) -> str:
-    lines = text.splitlines()
-    kept: list[str] = []
-    skipping = False
-    for line in lines:
-        if re.match(r"^\[mcp_servers\.", line):
-            skipping = True
-            continue
-        if skipping:
-            if re.match(r"^\[", line):
-                skipping = False
-                kept.append(line)
-            continue
-        kept.append(line)
-    return "\n".join(kept).rstrip() + "\n"
-
-
-def deploy_codex(servers: dict[str, Any]) -> None:
-    if not CODEX_CONFIG.exists():
-        print(f"deploy: skip codex (missing {CODEX_CONFIG})")
-        return
-
-    base = CODEX_CONFIG.read_text(encoding="utf-8")
-    base = strip_codex_mcp_sections(base)
-    blocks = [render_codex_toml_block(name, server) for name, server in servers.items()]
-    updated = base.rstrip() + "\n\n" + "\n\n".join(blocks) + "\n"
-    CODEX_CONFIG.write_text(updated, encoding="utf-8")
-    print(f"deploy: codex -> {CODEX_CONFIG} ({len(servers)} server(s))")
-
-
-def deploy_vscode(servers: dict[str, Any]) -> None:
-    """Merge managed servers into VS Code Copilot mcp.json; keep local-only entries."""
-    if not VSCODE_MCP.parent.exists():
-        print(f"deploy: skip vscode (missing {VSCODE_MCP.parent})")
-        return
-
-    existing = load_json(VSCODE_MCP) if VSCODE_MCP.exists() else {}
-    current = dict(existing.get("servers") or existing.get("mcpServers") or {})
+def deploy_workbuddy(servers: dict[str, Any]) -> None:
+    """合并写入，保留用户在 WorkBuddy 设置页里自己加的 server。"""
+    existing = load_json(WORKBUDDY_MCP) if WORKBUDDY_MCP.exists() else {}
+    current = dict(existing.get("mcpServers") or {})
 
     for name, server in servers.items():
-        current[name] = to_vscode(server)
+        current[name] = to_workbuddy(server)
 
-    payload = {k: v for k, v in existing.items() if k not in ("servers", "mcpServers")}
-    payload["servers"] = current
-    save_json(VSCODE_MCP, payload)
-    print(f"deploy: vscode -> {VSCODE_MCP} ({len(servers)} managed; {len(current)} total)")
+    payload = {k: v for k, v in existing.items() if k != "mcpServers"}
+    payload["mcpServers"] = current
+    save_json(WORKBUDDY_MCP, payload)
+    print(f"deploy: workbuddy -> {WORKBUDDY_MCP} ({len(servers)} managed; {len(current)} total)")
 
 
 def apply_secrets(servers: dict[str, Any]) -> dict[str, Any]:
@@ -312,10 +231,19 @@ def deploy_all(canonical: dict[str, Any]) -> None:
         return
 
     servers = apply_secrets(servers)
-    deploy_cursor(servers, options, version)
-    deploy_claude(servers)
-    deploy_codex(servers)
-    deploy_vscode(servers)
+    failures = 0
+    for label, deploy in (
+        ("cursor", lambda: deploy_cursor(servers, options, version)),
+        ("workbuddy", lambda: deploy_workbuddy(servers)),
+    ):
+        try:
+            deploy()
+        except SystemExit as exc:            # 单个目标失败不阻断其他目标
+            failures += 1
+            print(str(exc) or f"error: deploy {label} failed", file=sys.stderr)
+    print("note: deepseek harness MCP 在 app 设置页 / cordis profile patch 里管理，未自动写入")
+    if failures:
+        print(f"warning: {failures} target(s) skipped", file=sys.stderr)
 
 
 def main() -> int:

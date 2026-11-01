@@ -1,18 +1,20 @@
 # Agent 指令
 
+本机 agent / IDE：**Cursor** · **WorkBuddy** · **DeepSeek Harness**（Claude Code / Codex / VS Code Copilot / CC Switch / Trae 已移除）。
+
 | 层级 | 路径 |
 |------|------|
 | 全局（跨项目） | `~/.cursor/rules/global-*.mdc`（见 `global-agent-manifest.mdc`） |
-| 全局 Skills（运行时） | `~/.claude/skills/` |
+| 全局 Skills（运行时 canonical） | `~/.agents/skills/` → Cursor / WorkBuddy symlink；dsh 原生读取 |
+| **Skill 生效清单** | `skills/keep.txt`（白名单，当前 69 个）· `skills/ignore.txt`（黑名单）· 停用项在 `~/.agents/skills.disabled/`；见 `skills/README.md` |
 | Git 全量镜像 | `~/Documents/code/skill/global/` |
 | 场景路由 / 目录 | `~/Documents/code/skill/SKILL_ROUTER.md`、`SKILLS_INDEX.md` |
 | codeskill 权威源 | `~/Documents/code/skill/codeskill/`（含 `evolve-skills`） |
 | UI Skills（ibelick） | `~/Documents/code/skill/ui-skills/` → `ui-skills-root` 等；规则 `global-ui-skills.mdc` |
-| Agent 入口模板 | `agents/claude-CLAUDE.md` → `~/.claude/CLAUDE.md`；`agents/codex-AGENTS.md` → `~/.codex/AGENTS.md`；`agents/vscode-copilot-instructions.md` → `~/.vscode/copilot-instructions.md` |
-| VSCode Copilot | `~/.vscode/`（symlinks: rules/skills/agent_KB）+ settings.json 内联指令；项目级 `.github/copilot-instructions.md`（`~/.vscode/deploy-copilot.sh <dir>`） |
-| Codex 脚手架 | `global-codex-project-structure.mdc`（新建 Codex/Agent 项目时） |
+| 全局规范入口（一份源两处落地） | `agents/agent-standards-skill.md` → `~/.agents/skills/global-agent-standards/SKILL.md`（WorkBuddy/Cursor 用户级 skill）+ `~/.dsh/AGENTS.md`（DeepSeek Harness 全局指令） |
+| Agent 项目脚手架 | `global-agent-project-structure.mdc`（新建 Agent 编排项目时） |
 | 规则镜像（本仓库） | `global/cursor/` |
-| Slash 命令（本仓库） | `commands/*.md` → `~/.cursor/commands`、`~/.claude/commands`、`~/.codex/commands` |
+| Slash 命令（本仓库） | `commands/*.md` → `~/.cursor/commands` |
 | 本项目 | `project/.cursor/rules/*.mdc` |
 
 本地规则优先于全局。命中意图时**自动**读对应 skill（见 `SKILL_ROUTER.md` / `global-agent-workflow`）。
@@ -23,15 +25,17 @@
 ~/Documents/code/rule/sync-global-agent-standards.sh
 ```
 
-兼容旧路径：`~/.agents/sync-global-agent-standards.sh`（wrapper）
+canonical（`~/.agents/skills`）如果因为历史迁移出现悬空 symlink，脚本会先用 Git 镜像
+`~/Documents/code/skill/global/` 的真实副本自愈（`seed` 步骤），再往外发 symlink。
+镜像里多出来的目录默认只告警不删；确认要清理时用 `sync-global-agent-standards.sh --prune-mirror`。
 
-**同步 Slash 命令（Cursor / Claude Code / Codex）：**
+**同步 Slash 命令（Cursor）：**
 
 ```bash
 ~/Documents/code/rule/sync-global-commands.sh
 ```
 
-**同步 MCP（canonical → Cursor / Claude / Codex / VS Code）：**
+**同步 MCP（canonical → Cursor / WorkBuddy；dsh 走自身设置页）：**
 
 ```bash
 ~/Documents/code/rule/sync-global-mcp.sh --import   # 先从 Cursor 导入再部署
@@ -45,7 +49,7 @@
 ~/Documents/code/rule/sync-global-env.sh
 ```
 
-- Python → 系统 `/usr/bin/python3`
+- Python → uv：`~/.local/bin/python3`（当前 3.15.0）
 - Node.js → Homebrew（`/opt/homebrew/bin/node`）
 - 详见 `env/README.md`
 
@@ -79,7 +83,7 @@ npx skills add ibelick/ui-skills -g -y   # 可选；日常由 daily-sync 经 .gi
 
 - codeskill 权威源：`~/Documents/code/skill/codeskill/`（含 `evolve-skills`）
 - ui-skills：`~/Documents/code/skill/ui-skills/skills/`
-- 运行时：`~/.claude/skills/` → 各 Agent symlink
+- 运行时：`~/.agents/skills/` → Cursor / WorkBuddy symlink（dsh 原生读）
 - Git 镜像：`~/Documents/code/skill/global/`
 - Meta skill：`evolve-skills`
 - 规则：`global-skills-evolution.mdc`
@@ -87,12 +91,12 @@ npx skills add ibelick/ui-skills -g -y   # 可选；日常由 daily-sync 经 .gi
 
 ## 个人知识库
 
-- 根目录：`/Users/marui/Documents/code/agent_KB`
-- 协议：`/Users/marui/Documents/code/agent_KB/AGENTS.md`（唯一行为源）
-- 本项目页：`/Users/marui/Documents/code/agent_KB/projects/rule.md`
+- 根目录：`/Users/rui/Documents/code/agent_KB`
+- 协议：`/Users/rui/Documents/code/agent_KB/AGENTS.md`（唯一行为源）
+- 本项目页：`/Users/rui/Documents/code/agent_KB/projects/rule.md`
 - 写入：仅 `inbox/`；正式区需用户确认晋升
 - 工具备份 / Cursor 自动挂接：`agent_KB/`（本仓）+ `scripts/hook-project.sh`
 - 新业务仓：`~/Documents/code/agent_KB/scripts/hook-project.sh <dir>` 创建完整 `AGENTS.md`
 - 安装自动 hook：`~/Documents/code/agent_KB/scripts/install-cursor-auto-hook.sh`（同步脚本也会部署）
 
-详见 `agent_KB/README.md`。
+工具与模板：`agent_KB/scripts/`、`agent_KB/templates/`。

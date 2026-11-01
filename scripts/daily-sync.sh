@@ -29,7 +29,11 @@ exec > >(tee -a "$DAY_LOG") 2> >(tee -a "$DAY_LOG" >&2)
 log "===== agent-standards daily sync start ${STAMP} ====="
 
 # --- TCC preflight (Documents is protected for background /bin/bash) ---
-if [[ ! -r "${RULE_REPO}/sync-global-agent-standards.sh" ]]; then
+# NOTE: `[[ -r path ]]` is a false positive here — access(2) is not gated by TCC,
+# only the real open(2) is. Always probe with an actual read, otherwise the job
+# proceeds and dies later with the misleading
+# "fatal: Unable to read current working directory: Operation not permitted".
+if ! head -c 1 "${RULE_REPO}/sync-global-agent-standards.sh" >/dev/null 2>&1; then
   cat >&2 <<'MSG'
 error: cannot read ~/Documents/code/rule (macOS TCC / Full Disk Access).
 
@@ -46,7 +50,7 @@ MSG
   exit 77
 fi
 
-if [[ ! -r "${SKILL_REPO}" ]]; then
+if ! ls "${SKILL_REPO}" >/dev/null 2>&1; then
   warn "cannot read ~/Documents/code/skill (TCC) — skipping upstream pulls"
 fi
 
@@ -105,7 +109,7 @@ update_npx_skills() {
   fi
 }
 
-if [[ -r "$SKILL_REPO" ]]; then
+if ls "$SKILL_REPO" >/dev/null 2>&1; then
   pull_ui_skills
   pull_skill_monorepo
 fi

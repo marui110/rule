@@ -11,13 +11,13 @@ alwaysApply: true
 |------|------|
 | codeskill（含 evolve-skills） | `~/Documents/code/skill/codeskill/<name>/` |
 | ui-skills | `~/Documents/code/skill/ui-skills/skills/<name>/` |
-| 其余全局 skill | `~/.claude/skills/<name>/` |
+| 其余全局 skill | `~/.agents/skills/<name>/` |
 | Git 全量镜像（只读备份） | `~/Documents/code/skill/global/<name>/` |
 | 场景路由 / 目录 | `~/Documents/code/skill/SKILL_ROUTER.md`、`SKILLS_INDEX.md` |
-| Agent 入口模板 | `~/Documents/code/rule/agents/` → Claude `CLAUDE.md` / Codex `AGENTS.md` |
+| Agent 入口模板 | `~/Documents/code/rule/agents/agent-standards-skill.md` → `~/.agents/skills/global-agent-standards/SKILL.md` + `~/.dsh/AGENTS.md` |
 | 规则（唯一可写） | `~/.cursor/rules/global-*.mdc` |
 
-各 Agent 通过 symlink 读取 Skills，**不要**直接改 `~/.codex/skills`、`~/.agents/skills`、`~/.cursor/skills`。
+`~/.agents/skills` 是 canonical，各 Agent 通过 symlink 读取，**不要**直接改 `~/.cursor/skills`、`~/.workbuddy/skills`。
 **不要**把 `global/` 当作主编辑源（下次同步会覆盖）。
 
 ## 何时进化
@@ -32,16 +32,16 @@ alwaysApply: true
 ## 同步命令
 
 ```bash
-# codeskill + ui-skills → runtime → 三端 symlink（Cursor/Claude/Codex；VSCode Copilot 经独立函数）→ global/ 镜像 + rules + agents 入口
+# codeskill + ui-skills → ~/.agents/skills → Cursor/WorkBuddy symlink → global/ 镜像 + rules + 全局规范（skill + ~/.dsh/AGENTS.md）
 ~/Documents/code/rule/sync-global-agent-standards.sh
 
-# Slash 命令（Cursor / Claude Code）
+# Slash 命令（Cursor）
 ~/Documents/code/rule/sync-global-commands.sh
 ```
 
 ## 约束
 
-- codeskill 改 `~/Documents/code/skill/codeskill/`；ui-skills 改 `~/Documents/code/skill/ui-skills/skills/`；其余改 `~/.claude/skills/`
+- codeskill 改 `~/Documents/code/skill/codeskill/`；ui-skills 改 `~/Documents/code/skill/ui-skills/skills/`；其余改 `~/.agents/skills/`
 - 改完后必须跑同步脚本（会刷新 `global/` 镜像与各端入口）
 - 不写密钥、不写一次性项目细节到全局 skill
 - 保持 `SKILL.md` < 500 行；细则放 `references/`

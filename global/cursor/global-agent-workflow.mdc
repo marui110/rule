@@ -11,7 +11,7 @@ alwaysApply: true
 
 进入任何仓库后，先扫描并遵循**项目本地**约束（优先级高于本规则）：
 
-- 根目录或子目录的 `AGENTS.md`、`CLAUDE.md`、`README.md`
+- 根目录或子目录的 `AGENTS.md`、`CODEBUDDY.md`、`README.md`
 - `.cursor/rules/*.mdc`、`.cursorrules`（遗留）
 - `package.json` / `Makefile` / `pyproject.toml` 等中的 scripts 与工具链
 - 框架官方文档（如 `node_modules/<pkg>/dist/docs/`、项目内 `docs/`）
@@ -22,8 +22,7 @@ alwaysApply: true
 
 | 来源 | 路径 | 说明 |
 |------|------|------|
-| 本机全局 | `~/.claude/skills/` | Cursor / Claude Code 主路径 |
-| 本机全局 | `~/.vscode/skills/`（symlink） | VSCode Copilot 路径 |
+| 本机全局 | `~/.agents/skills/` | 唯一 canonical（Cursor / WorkBuddy symlink 过来，dsh 原生读） |
 | 本机全局 | `~/.agents/skills/` | 同步安装；`npx skills add <owner/repo> -g -y -a cursor` |
 | Cursor 内置 | `~/.cursor/skills-cursor/` | 系统管理；**禁止**手动写入 |
 
@@ -33,7 +32,7 @@ alwaysApply: true
 
 **meta**：`using-agent-skills`、`evolve-skills`、`brainstorming`、`writing-plans`、`executing-plans`、`subagent-driven-development`、`dispatching-parallel-agents`、`test-driven-development`、`systematic-debugging`、`verification-before-completion`、`using-git-worktrees`、`requesting-code-review`、`receiving-code-review`、`finishing-a-development-branch`、`writing-skills`、`context-mode`（大工具输出沙箱；`ctx-doctor`/`ctx-index`/`ctx-search`/`ctx-stats` 为 L3）、`context-engineering`。
 
-**工程生命周期**：`interview-me`、`idea-refine`、`spec-driven-development`、`constraint-driven-development`、`planning-and-task-breakdown`、`incremental-implementation`、`lean-build`、`context-engineering`、`source-driven-development`、`doubt-driven-development`、`investigate-first`、`debugging-and-error-recovery`、`diagnosing-bugs`、`surgical-patch`、`safe-refactor`、`migration`、`resolving-merge-conflicts`、`frontend-ui-engineering`、`api-and-interface-design`、`code-review-and-quality`、`code-simplification`、`security-and-hardening`、`performance-optimization`、`git-workflow-and-versioning`、`ci-cd-and-automation`、`deprecation-and-migration`、`documentation-and-adrs`、`observability-and-instrumentation`、`shipping-and-launch`、`codebase-design`、`domain-modeling`、`improve-codebase-architecture`、`graphify`、`research`、`deploy-to-vercel`、`vercel-post-deploy-verify`、`vercel-cli-with-tokens`、`vercel-optimize`、`vercel-react-best-practices`、`vercel-composition-patterns`、`prod-error-layered-triage`、`runtime-config-source-of-truth`、`encrypted-credential-cross-env-migration`、`local-shell-tooling-portability`。
+**工程生命周期**：`interview-me`、`idea-refine`、`prd-writer`、`spec-driven-development`、`constraint-driven-development`、`planning-and-task-breakdown`、`incremental-implementation`、`lean-build`、`context-engineering`、`source-driven-development`、`doubt-driven-development`、`investigate-first`、`debugging-and-error-recovery`、`diagnosing-bugs`、`surgical-patch`、`safe-refactor`、`migration`、`resolving-merge-conflicts`、`frontend-ui-engineering`、`api-and-interface-design`、`code-review-and-quality`、`code-simplification`、`security-and-hardening`、`performance-optimization`、`git-workflow-and-versioning`、`ci-cd-and-automation`、`deprecation-and-migration`、`documentation-and-adrs`、`observability-and-instrumentation`、`shipping-and-launch`、`codebase-design`、`domain-modeling`、`improve-codebase-architecture`、`graphify`、`research`、`deploy-to-vercel`、`vercel-post-deploy-verify`、`vercel-cli-with-tokens`、`vercel-optimize`、`vercel-react-best-practices`、`vercel-composition-patterns`、`prod-error-layered-triage`、`runtime-config-source-of-truth`、`encrypted-credential-cross-env-migration`、`local-shell-tooling-portability`。
 
 **视觉 / 设计（默认栈）**：`ui-skills-root` → `baseline-ui` / `improve-ui` → 可选 `better-interface`（或单项 `better-*`）；`create-design-md`、`fixing-accessibility`、`fixing-metadata`、`fixing-motion-performance`、`design-review`、`web-design-guidelines`、`framer-motion-patterns`、`frontend-ui-engineering`。**L3 点名**：`impeccable`、`design-taste-frontend`、`redesign-existing-projects`、`frontend-design`、`interface-review`、`break`、`variant`、`explain-interface`。
 
@@ -55,6 +54,7 @@ alwaysApply: true
 | 纠正 / 踩坑写回 skill | `evolve-skills` → 跑 `sync-global-agent-standards.sh` |
 | 需求尚不清晰 | `interview-me` |
 | 概念发散 / 收敛 | `idea-refine` |
+| PRD / 需求文档 / 产品规划 | `prd-writer` |
 | 新功能 / 大改前探索 | `brainstorming` |
 | 非平凡功能写 spec | `spec-driven-development` |
 | 多步骤写实现计划 | `writing-plans` |
@@ -125,16 +125,16 @@ alwaysApply: true
 
 1. 命中意图 → **自动**读对应 `SKILL.md`（先 `SKILL_ROUTER.md` / `using-agent-skills`）。
 2. 同一轮**最多一个主流程 skill**（Phase A/B/C 或 Phase G）；审查类可末尾叠加。
-3. 全局 skill 读 `~/.claude/skills/<name>/SKILL.md`（或各端 symlink）。
+3. 全局 skill 读 `~/.agents/skills/<name>/SKILL.md`（或各端 symlink）。
 4. Cursor 内置读 `~/.cursor/skills-cursor/<name>/SKILL.md`。
-5. VSCode Copilot 通过 `~/.vscode/skills/` symlink 访问；项目级 `.github/copilot-instructions.md`（`~/.vscode/deploy-copilot.sh <dir>`）。
+5. WorkBuddy 经 `~/.workbuddy/skills/` symlink 访问；DeepSeek Harness 原生读 `~/.agents/skills`，全局指令看 `~/.dsh/AGENTS.md`。
 6. **Process skills 优先**：`brainstorming` / `systematic-debugging` 定方法，再叠加实现类。
 
 ## 启动（每次会话）
 
 0. **按意图自动加载 skill**（不必等用户点名）；路由见 `~/Documents/code/skill/SKILL_ROUTER.md`。
 1. 场景不明时读 `using-agent-skills`。
-2. 扫描项目本地 `AGENTS.md` / `CLAUDE.md` / `.cursor/rules/` / README。
+2. 扫描项目本地 `AGENTS.md` / `CODEBUDDY.md` / `.cursor/rules/` / README。
 3. 明确任务、验收标准与范围；有歧义时 `interview-me` 或一次性向用户确认。
 4. **意图含设计/UI**：按 `global-ui-skills` **自动**跑 `npx ui-skills start`（或读 `ui-skills-root`），无需用户点名。
 5. 判断类型：**新功能 / 修 bug** → Phase A/B/C；**架构整理 / 重构** → Phase G。

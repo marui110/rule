@@ -21,8 +21,7 @@ Usage: hook-project.sh <project_dir> [--name <repo-name>] [--dry-run]
 
 Creates / updates:
   <project>/.cursor/rules/agent_KB-pointer.mdc
-  <project>/AGENTS.md          (append KB section if missing)
-  <project>/CLAUDE.md          (thin pointer if missing)
+  <project>/AGENTS.md          (append KB section if missing; Cursor/WorkBuddy/dsh 都读它)
   agent_KB/projects/<name>.md  (from template if missing)
   agent_KB/_meta/index.md      (append project row if missing)
   agent_KB/00-首页.md           (append project wikilink if missing)
@@ -115,7 +114,6 @@ fi
 
 POINTER="$PROJECT_DIR/.cursor/rules/agent_KB-pointer.mdc"
 AGENTS_FILE="$PROJECT_DIR/AGENTS.md"
-CLAUDE_FILE="$PROJECT_DIR/CLAUDE.md"
 PROJECT_PAGE="$AGENT_KB/projects/${REPO_NAME}.md"
 INDEX_FILE="$AGENT_KB/_meta/index.md"
 HOME_FILE="$AGENT_KB/00-首页.md"
@@ -126,9 +124,9 @@ KB_SECTION=$(cat <<EOF
 
 ## 个人知识库（agent_KB）
 
-- 根目录：\`/Users/marui/Documents/code/agent_KB\`
-- 协议：\`/Users/marui/Documents/code/agent_KB/AGENTS.md\`
-- 本项目页：\`/Users/marui/Documents/code/agent_KB/projects/${REPO_NAME}.md\`
+- 根目录：\`/Users/rui/Documents/code/agent_KB\`
+- 协议：\`/Users/rui/Documents/code/agent_KB/AGENTS.md\`
+- 本项目页：\`/Users/rui/Documents/code/agent_KB/projects/${REPO_NAME}.md\`
 - 写入：默认可写 \`inbox/\`；通用 → memory 可同轮自动晋升；新建 playbook / profile / 项目级须确认
 EOF
 )
@@ -143,27 +141,13 @@ alwaysApply: true
 
 会话涉及可复用结论、偏好、跨项目决策时，遵循：
 
-\`/Users/marui/Documents/code/agent_KB/AGENTS.md\`
+\`/Users/rui/Documents/code/agent_KB/AGENTS.md\`
 
-- 根目录：\`/Users/marui/Documents/code/agent_KB\`
-- 本项目页：\`/Users/marui/Documents/code/agent_KB/projects/${REPO_NAME}.md\`
+- 根目录：\`/Users/rui/Documents/code/agent_KB\`
+- 本项目页：\`/Users/rui/Documents/code/agent_KB/projects/${REPO_NAME}.md\`
 - 默认可写：\`inbox/\`；通用 → \`memory/\` 可同轮自动晋升
 - 新建 playbook / profile / 项目级须确认后再晋升
 - 开始任务可先读：\`profile/preferences.md\`、相关 \`playbooks/\`、本项目页
-EOF
-)
-
-CLAUDE_BODY=$(cat <<EOF
-# Claude Code
-
-本仓库挂接个人 Agent 知识库。
-
-请完整遵守：@/Users/marui/Documents/code/agent_KB/AGENTS.md
-
-- 库根：\`/Users/marui/Documents/code/agent_KB\`
-- 本项目页：\`/Users/marui/Documents/code/agent_KB/projects/${REPO_NAME}.md\`
-- 默认可写：\`inbox/\`；通用 → memory 可同轮自动晋升
-- 新建 playbook / profile / 项目级须确认晋升
 EOF
 )
 
@@ -206,22 +190,9 @@ if [ "$PROJECT_DIR" != "$AGENT_KB" ]; then
       log "ok:   created AGENTS.md (fallback)"
     fi
   fi
-
-  # 3) CLAUDE.md（缺失才建，不覆盖已有）
-  if [ -f "$CLAUDE_FILE" ]; then
-    if grep -q 'agent_KB' "$CLAUDE_FILE" 2>/dev/null; then
-      log "skip: CLAUDE.md already mentions agent_KB"
-    else
-      printf '%s\n' "$KB_SECTION" | append_file "$CLAUDE_FILE"
-      log "ok:   appended KB section to CLAUDE.md"
-    fi
-  else
-    printf '%s\n' "$CLAUDE_BODY" | write_file "$CLAUDE_FILE"
-    log "ok:   created CLAUDE.md"
-  fi
 fi
 
-# 4) projects/<name>.md
+# 3) projects/<name>.md
 if [ -f "$PROJECT_PAGE" ]; then
   log "skip: project page exists ($PROJECT_PAGE)"
 else

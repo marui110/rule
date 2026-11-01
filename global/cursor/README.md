@@ -16,7 +16,7 @@
 | `global-agent-workflow.mdc` | 工作流 + skill 路由 |
 | `global-agent-manifest.mdc` | 跨 Agent 路径入口 |
 | `global-skills-evolution.mdc` | Skills 自进化权威源与同步 |
-| `global-codex-project-structure.mdc` | Codex / Agent 项目脚手架结构 |
+| `global-agent-project-structure.mdc` | Agent 项目脚手架结构 |
 | `global-nextjs-saas-architecture.mdc` | Next.js SaaS 架构 |
 | `global-security-baseline.mdc` | 安全基线 |
 | `global-ui-conventions.mdc` | UI 交互规范 |
@@ -29,7 +29,7 @@
 | 类型 | 路径 |
 |------|------|
 | **codeskill 权威源** | `~/Documents/code/skill/codeskill/`（含 `evolve-skills` 及 SaaS 沉淀 skill） |
-| **运行时** | `~/.claude/skills/` → 各 Agent symlink |
+| **运行时 canonical** | `~/.agents/skills/` → Cursor / WorkBuddy symlink（dsh 原生读取） |
 
 | Skill | 用途 |
 |-------|------|
@@ -47,10 +47,9 @@
 
 | Agent | 规则 | Skills |
 |-------|------|--------|
-| Cursor | `~/.cursor/rules/global-*.mdc` | `~/.cursor/skills/`、`~/.claude/skills/` |
-| Claude Code | 同上 | `~/.claude/skills/` |
-| Codex | `~/.codex/AGENTS.md` | `~/.codex/skills/` |
-| VSCode Copilot | `~/.vscode/copilot-instructions.md` | `~/.vscode/skills/` |
+| Cursor | `~/.cursor/rules/global-*.mdc` | `~/.cursor/skills/` |
+| WorkBuddy | 用户级 skill `global-agent-standards` + 项目 `AGENTS.md` | `~/.workbuddy/skills/` |
+| DeepSeek Harness | `~/.dsh/AGENTS.md` + 项目 `AGENTS.md` | `~/.agents/skills/`（原生） |
 
 MCP 同步：`~/Documents/code/rule/sync-global-mcp.sh --import`（详见 `~/Documents/code/rule/mcp/README.md`）。
 
@@ -63,6 +62,6 @@ MCP 同步：`~/Documents/code/rule/sync-global-mcp.sh --import`（详见 `~/Doc
 ```
 会话启动遵循 ~/.cursor/rules/global-agent-workflow.mdc 与 global-agent-manifest.mdc。
 进入项目后读 <repo>/AGENTS.md 与 .cursor/rules/；本地优先于全局。
-codeskill 改 ~/Documents/code/skill/codeskill/；其余全局 skill 改 ~/.claude/skills/；跑 sync-global-agent-standards.sh。
+codeskill 改 ~/Documents/code/skill/codeskill/；其余全局 skill 改 ~/.agents/skills/；跑 sync-global-agent-standards.sh。
 SaaS 实现读 preview-first-sync、shadcn-app-components、framer-motion-patterns、nextjs-saas-feature-scaffold。
 ```

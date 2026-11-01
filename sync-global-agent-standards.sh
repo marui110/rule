@@ -1,12 +1,24 @@
 #!/usr/bin/env bash
-# Sync canonical skills (~/.claude/skills) and rules (~/.cursor/rules) to all agents
-# and mirror rules/agents/commands + agent_KB tooling into this repo (Documents/code/rule).
+# Sync canonical skills (~/.agents/skills) and rules (~/.cursor/rules) to the agents
+# that are actually installed on this machine, then mirror everything into this repo.
+#
+# 本机 agent / IDE 清单（2026-11）：
+#   - Cursor              (/Applications/Cursor.app,          ~/.cursor)
+#   - WorkBuddy           (/Applications/WorkBuddy.app,        ~/.workbuddy)
+#   - DeepSeek Harness    (/Applications/DeepSeek Harness.app, ~/.dsh)
+#
+# 已移除（本机未安装）：Claude Code / Codex / VS Code Copilot / CC Switch / Trae
 #
 # Skills path mapping:
-#   ~/Documents/code/skill/codeskill/*       →  ~/.claude/skills/*  (rsync)
-#   ~/Documents/code/skill/ui-skills/skills/* →  ~/.claude/skills/*  (symlink)
-#   ~/.claude/skills/*                       →  agent dirs (symlink)
-#   ~/.claude/skills/*                       →  ~/Documents/code/skill/global/* (rsync mirror)
+#   ~/Documents/code/skill/codeskill/*        →  ~/.agents/skills/*      (rsync, canonical)
+#   ~/Documents/code/skill/ui-skills/skills/* →  ~/.agents/skills/*      (rsync, canonical)
+#   agents/agent-standards-skill.md           →  ~/.agents/skills/global-agent-standards/SKILL.md
+#   ~/.agents/skills/*                        →  ~/.cursor/skills, ~/.workbuddy/skills (symlink)
+#   ~/.agents/skills/*                        →  DeepSeek Harness 原生读取（rank 500，无需部署）
+#   ~/.agents/skills/*                        →  ~/Documents/code/skill/global/*  (rsync mirror)
+# Rules:
+#   ~/.cursor/rules/global-*.mdc → 本仓库镜像 global/cursor/（Cursor 直接读 canonical）
+#   agents/agent-standards-skill.md → ~/.dsh/AGENTS.md（DeepSeek Harness 全局指令，去 frontmatter）
 # agent_KB tooling:
 #   ~/Documents/code/agent_KB/scripts|templates → rule/agent_KB/ (mirror)
 #   rule/agent_KB → restore missing runtime files; install Cursor hooks
@@ -17,35 +29,48 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 RULE_REPO="${SCRIPT_DIR}"
 SYNC_SCRIPT="${RULE_REPO}/sync-global-agent-standards.sh"
 
-CANONICAL_SKILLS="${HOME}/.claude/skills"
+# Canonical skill store. `npx skills add` writes here, and DeepSeek Harness reads it
+# natively (`<agentsHome>/skills`, rank 500), so it is the single source of truth.
+CANONICAL_SKILLS="${HOME}/.agents/skills"
+# 已弃用的旧 store（Claude Code / CC Switch 时代）。里面的 symlink 现在都是悬空链接，
+# 仅用于「只清理这些链接、不碰别的东西」。
+LEGACY_SKILL_ROOTS=(
+  "${HOME}/.claude/skills"
+  "${HOME}/.cc-switch/skills"
+)
 CANONICAL_RULES="${HOME}/.cursor/rules"
 SKILL_REPO="${HOME}/Documents/code/skill"
 CODESKILL_DIR="${SKILL_REPO}/codeskill"
 UISKILLS_DIR="${SKILL_REPO}/ui-skills/skills"
 GLOBAL_MIRROR="${SKILL_REPO}/global"
 
+# --- Skill 清单（keep / ignore）------------------------------------------------
+# 目的：把「装了多少」和「用哪些」分开。上游可以继续更新，但只有清单内的 skill
+# 会被链接到各 agent；清单外的从 canonical 移到 SKILLS_DISABLED（随时可恢复）。
+#   keep.txt   存在时白名单模式：只有列出的才生效（推荐，边界最清楚）
+#   ignore.txt 黑名单模式：列出的失效，其余全生效（keep.txt 不存在时才看它）
+SKILL_KEEP_FILE="${SKILL_KEEP_FILE:-${RULE_REPO}/skills/keep.txt}"
+SKILL_IGNORE_FILE="${SKILL_IGNORE_FILE:-${RULE_REPO}/skills/ignore.txt}"
+SKILLS_DISABLED="${HOME}/.agents/skills.disabled"
+
+WORKBUDDY_HOME="${WORKBUDDY_HOME:-${HOME}/.workbuddy}"
+DSH_HOME="${DSH_HOME:-${HOME}/.dsh}"
+
 SKILL_TARGETS=(
   "${HOME}/.cursor/skills"
-  "${HOME}/.codex/skills"
-)
-# NOTE: ~/.agents/skills is the `npx skills` install store (real copies).
-# Do NOT symlink over it from ~/.claude — that caused mass dangling links.
-
-RULE_AGENT_TARGETS=(
-  "${HOME}/.claude/rules"
+  "${WORKBUDDY_HOME}/skills"
 )
 
 RULE_REPO_CURSOR="${RULE_REPO}/global/cursor"
 AGENTS_REPO="${RULE_REPO}/agents"
 
-# template_name:dest_path  (claude-CLAUDE.md also copied to claude.md)
-AGENT_DEPLOYS=(
-  "codex-AGENTS.md:${HOME}/.codex/AGENTS.md"
-  "claude-CLAUDE.md:${HOME}/.claude/CLAUDE.md"
-)
+# 全局规范：一份源文件两处落地
+#   → ~/.agents/skills/global-agent-standards/SKILL.md（WorkBuddy / Cursor / dsh 用户级 skill）
+#   → ~/.dsh/AGENTS.md（DeepSeek Harness 全局指令，去掉 frontmatter）
+GLOBAL_STANDARDS_SRC="${AGENTS_REPO}/agent-standards-skill.md"
+GLOBAL_STANDARDS_SKILL="${CANONICAL_SKILLS}/global-agent-standards"
+DSH_AGENTS_MD="${DSH_HOME}/AGENTS.md"
 
-VSCODE_DIR="${HOME}/.vscode"
-VSCODE_SETTINGS="${HOME}/Library/Application Support/Code/User/settings.json"
 AGENT_KB_DIR="${HOME}/Documents/code/agent_KB"
 
 link_skill() {
@@ -54,33 +79,49 @@ link_skill() {
   local target="$2"
   local dest="${target}/${name}"
 
-  if [[ -L "$dest" ]]; then
-    rm "$dest"
-  elif [[ -d "$dest" ]]; then
-    rm -rf "$dest"
-  elif [[ -e "$dest" ]]; then
-    rm -f "$dest"
+  # 已经指向 canonical 就跳过：幂等，也避开 `ln -f` 的原子替换
+  # （某些环境下 ln -f 的 rename 会被拦，报 "unlink ... Operation not permitted"）
+  if [[ -L "$dest" && "$(readlink "$dest")" == "$src" ]]; then
+    return 0
   fi
 
-  ln -sf "$src" "$dest"
+  if [[ -L "$dest" || -f "$dest" ]]; then
+    rm -f "$dest"
+  elif [[ -d "$dest" ]]; then
+    rm -rf "$dest"
+  fi
+
+  if ! ln -s "$src" "$dest" 2>/dev/null; then
+    echo "warning: failed to link ${dest} -> ${src}" >&2
+    return 1
+  fi
 }
 
 # Remove stale symlinks in a target dir whose canonical source no longer exists.
-# Safety: only touches symlinks pointing into CANONICAL_SKILLS; real dirs and dotfiles are never touched.
+# Safety: only touches symlinks pointing into CANONICAL_SKILLS (or a legacy canonical
+# root we used before the migration); real dirs and dotfiles are never touched.
 prune_stale_links() {
   local target="$1"
   local pruned=0
   shopt -s nullglob
-  local entry name real
+  local entry name real legacy_root owned
   for entry in "${target}"/*; do
     name="$(basename "$entry")"
     [[ "$name" == .* ]] && continue            # never touch dotfiles (tool-managed)
     [[ -L "$entry" ]] || continue              # never touch real dirs/files
     real="$(readlink "$entry")"
+    owned=0
     case "$real" in
-      "${CANONICAL_SKILLS}"/*) ;;              # points into canonical — ours
-      *) continue ;;                           # foreign symlink — leave it
+      "${CANONICAL_SKILLS}"/*) owned=1 ;;               # points into canonical — ours
     esac
+    if [[ "$owned" == "0" ]]; then
+      for legacy_root in "${LEGACY_SKILL_ROOTS[@]}"; do
+        case "$real" in
+          "${legacy_root}"/*) owned=1; break ;;         # 旧 canonical，迁移遗留
+        esac
+      done
+    fi
+    [[ "$owned" == "1" ]] || continue          # foreign symlink — leave it
     if [[ ! -e "${CANONICAL_SKILLS}/${name}/SKILL.md" ]]; then
       rm -f "$entry"
       echo "skills: pruned stale link ${target}/${name}" >&2
@@ -129,7 +170,7 @@ sync_uiskills() {
 
   mkdir -p "$CANONICAL_SKILLS"
 
-  local linked=0
+  local synced=0
   for src in "${UISKILLS_DIR}"/*/; do
     [[ -d "$src" ]] || continue
     local name
@@ -141,54 +182,49 @@ sync_uiskills() {
     local dest="${CANONICAL_SKILLS}/${name}"
     if [[ -L "$dest" ]]; then
       rm "$dest"
-    elif [[ -d "$dest" ]]; then
-      rm -rf "$dest"
-    elif [[ -e "$dest" ]]; then
-      rm -f "$dest"
     fi
-    ln -sfn "$src" "$dest"
-    linked=$((linked + 1))
+    # -L: materialize through symlinks so canonical holds real files (dsh/Cursor read them)
+    mkdir -p "$dest"
+    rsync -aL --delete "${src}/" "${dest}/"
+    synced=$((synced + 1))
   done
 
-  echo "uiskills: linked ${linked} skill(s) from ${UISKILLS_DIR} -> ${CANONICAL_SKILLS}"
+  echo "uiskills: synced ${synced} skill(s) from ${UISKILLS_DIR} -> ${CANONICAL_SKILLS}"
 }
 
-# Bridge `npx skills` store (~/.agents/skills) into Claude canonical (~/.claude/skills).
-bridge_agents_skills_into_claude() {
-  local agents_dir="${HOME}/.agents/skills"
-  mkdir -p "$CANONICAL_SKILLS"
-  if [[ ! -d "$agents_dir" ]]; then
-    echo "bridge: no $agents_dir — skip"
+# 全局规范：一份源文件 → WorkBuddy/Cursor/dsh 都能拿到的用户级 skill
+# （WorkBuddy 无全局 AGENTS 机制，用户级 skill 是它读取全局规范的唯一稳定入口）
+deploy_global_standards_skill() {
+  if [[ ! -f "$GLOBAL_STANDARDS_SRC" ]]; then
+    echo "warning: missing ${GLOBAL_STANDARDS_SRC}" >&2
     return 0
   fi
 
-  local linked=0
-  local skipped=0
-  local name dest src
-  for src in "${agents_dir}"/*/; do
-    [[ -d "$src" ]] || continue
-    name="$(basename "$src")"
-    [[ -f "${src}/SKILL.md" ]] || continue
-    dest="${CANONICAL_SKILLS}/${name}"
-    if [[ -L "$dest" ]]; then
-      if [[ -f "${dest}/SKILL.md" ]]; then
-        skipped=$((skipped + 1))
-        continue
-      fi
-      rm -f "$dest"
-    elif [[ -d "$dest" ]]; then
-      if [[ -f "${dest}/SKILL.md" ]]; then
-        skipped=$((skipped + 1))
-        continue
-      fi
-      rm -rf "$dest"
-    elif [[ -e "$dest" ]]; then
-      rm -f "$dest"
-    fi
-    ln -sfn "$src" "$dest"
-    linked=$((linked + 1))
-  done
-  echo "bridge: linked ${linked} agents skill(s) into ${CANONICAL_SKILLS} (skipped existing ${skipped})"
+  mkdir -p "$GLOBAL_STANDARDS_SKILL"
+  if [[ -L "${GLOBAL_STANDARDS_SKILL}" ]]; then
+    rm "${GLOBAL_STANDARDS_SKILL}"
+    mkdir -p "$GLOBAL_STANDARDS_SKILL"
+  fi
+  cp "$GLOBAL_STANDARDS_SRC" "${GLOBAL_STANDARDS_SKILL}/SKILL.md"
+  echo "standards: skill -> ${GLOBAL_STANDARDS_SKILL}/SKILL.md"
+}
+
+# dsh 会在会话启动时读 $DSH_HOME/AGENTS.md；内容与上面的 skill 同源，
+# 只去掉 YAML frontmatter（AGENTS.md 是纯 markdown 指令）。
+deploy_dsh_agents_md() {
+  if [[ ! -f "$GLOBAL_STANDARDS_SRC" ]]; then
+    echo "warning: missing ${GLOBAL_STANDARDS_SRC}" >&2
+    return 0
+  fi
+
+  mkdir -p "$DSH_HOME"
+  awk '
+    NR == 1 && $0 == "---" { fm = 1; next }
+    fm == 1 && done == 0 { if ($0 == "---") done = 1; next }
+    { print }
+  ' "$GLOBAL_STANDARDS_SRC" > "${DSH_AGENTS_MD}.tmp"
+  mv "${DSH_AGENTS_MD}.tmp" "$DSH_AGENTS_MD"
+  echo "dsh: global instructions -> ${DSH_AGENTS_MD}"
 }
 
 sync_skills() {
@@ -207,16 +243,13 @@ sync_skills() {
     local name
     name="$(basename "$src")"
     [[ "$name" == ".system" ]] && continue
+    if ! skill_allowed "$name"; then continue; fi
     if [[ ! -f "${CANONICAL_SKILLS}/${name}/SKILL.md" ]]; then
       echo "warning: skip skill without SKILL.md: $name" >&2
       continue
     fi
     for target in "${SKILL_TARGETS[@]}"; do
-      # Never touch Codex system skills directory contents via name collision
-      if [[ "$target" == "${HOME}/.codex/skills" && "$name" == ".system" ]]; then
-        continue
-      fi
-      link_skill "$name" "$target"
+      link_skill "$name" "$target" || true
     done
     linked=$((linked + 1))
   done
@@ -230,10 +263,107 @@ sync_skills() {
   echo "skills: linked ${linked} skill(s) to ${#SKILL_TARGETS[@]} agent directories; pruned ${pruned_total} stale link(s)"
 }
 
+# canonical 自愈：~/.agents/skills 里凡是「悬空 symlink（指向已删除的旧 store）或缺失」的
+# skill，用 Git 镜像 ~/Documents/code/skill/global/ 的真实副本补回来。
+# 清单里的名字（跳过注释、空行、## 分组标题）
+skill_list_names() {
+  local file="$1"
+  [[ -f "$file" ]] || return 0
+  grep -vE '^[[:space:]]*(#|$)' "$file" 2>/dev/null | sed -e 's/[[:space:]]*$//' || true
+}
+
+# keep.txt 存在 → 白名单；否则看 ignore.txt（黑名单）；都没有 → 全部放行
+skill_allowed() {
+  local name="$1"
+  if [[ -f "$SKILL_KEEP_FILE" ]]; then
+    if skill_list_names "$SKILL_KEEP_FILE" | grep -qxF "$name"; then return 0; else return 1; fi
+  fi
+  if [[ -f "$SKILL_IGNORE_FILE" ]]; then
+    if skill_list_names "$SKILL_IGNORE_FILE" | grep -qxF "$name"; then return 1; else return 0; fi
+  fi
+  return 0
+}
+
+# canonical ↔ skills.disabled 双向搬运：清单外的移出去，清单内又不在 canonical 的搬回来。
+# 这一步必须在 sync_skills 之前跑，否则链接阶段还会把未列入清单的 skill 发出去。
+apply_skill_ignore() {
+  if [[ ! -f "$SKILL_KEEP_FILE" && ! -f "$SKILL_IGNORE_FILE" ]]; then
+    return 0
+  fi
+  mkdir -p "$CANONICAL_SKILLS" "$SKILLS_DISABLED"
+
+  local moved=0 name entry
+  for entry in "${CANONICAL_SKILLS}"/*; do
+    [[ -e "$entry" || -L "$entry" ]] || continue
+    name="$(basename "$entry")"
+    [[ "$name" == .* ]] && continue
+    if skill_allowed "$name"; then continue; fi
+    if [[ -e "${SKILLS_DISABLED}/${name}" || -L "${SKILLS_DISABLED}/${name}" ]]; then
+      rm -rf "${SKILLS_DISABLED:?}/${name}"
+    fi
+    mv "$entry" "${SKILLS_DISABLED}/${name}"
+    moved=$((moved + 1))
+  done
+
+  local restored=0
+  for entry in "${SKILLS_DISABLED}"/*; do
+    [[ -e "$entry" || -L "$entry" ]] || continue
+    name="$(basename "$entry")"
+    [[ "$name" == .* ]] && continue
+    if ! skill_allowed "$name"; then continue; fi
+    if [[ -e "${CANONICAL_SKILLS}/${name}" || -L "${CANONICAL_SKILLS}/${name}" ]]; then continue; fi
+    mv "$entry" "${CANONICAL_SKILLS}/${name}"
+    restored=$((restored + 1))
+  done
+
+  if (( moved > 0 )); then
+    echo "skills: disabled ${moved} skill(s) -> ${SKILLS_DISABLED}"
+  fi
+  if (( restored > 0 )); then
+    echo "skills: restored ${restored} skill(s) from ${SKILLS_DISABLED}"
+  fi
+}
+
+seed_canonical_from_mirror() {
+  if [[ ! -d "$GLOBAL_MIRROR" ]]; then
+    echo "warning: missing skill mirror: $GLOBAL_MIRROR" >&2
+    return 0
+  fi
+
+  mkdir -p "$CANONICAL_SKILLS"
+
+  local seeded=0 name dest
+  for src in "${GLOBAL_MIRROR}"/*/; do
+    [[ -f "${src}SKILL.md" ]] || continue
+    name="$(basename "$src")"
+    [[ "$name" == .* ]] && continue
+    if ! skill_allowed "$name"; then continue; fi
+    dest="${CANONICAL_SKILLS}/${name}"
+    if [[ -f "${dest}/SKILL.md" ]]; then
+      continue
+    fi
+    if [[ -L "$dest" ]]; then
+      rm -f "$dest"      # 悬空链接：删掉再用真实文件补
+    elif [[ -e "$dest" ]]; then
+      continue           # 已存在但不是 skill（保守：不动）
+    fi
+    mkdir -p "$dest"
+    rsync -aL --delete "${src}" "${dest}/"
+    seeded=$((seeded + 1))
+  done
+
+  if (( seeded > 0 )); then
+    echo "seed: repaired ${seeded} skill(s) in ${CANONICAL_SKILLS} from ${GLOBAL_MIRROR}"
+  else
+    echo "seed: canonical already complete"
+  fi
+}
+
 mirror_skills_to_repo() {
   mkdir -p "$GLOBAL_MIRROR"
 
   local mirrored=0
+  local kept_files=0
   for src in "${CANONICAL_SKILLS}"/*/; do
     local name
     name="$(basename "$src")"
@@ -244,29 +374,58 @@ mirror_skills_to_repo() {
     local dest="${GLOBAL_MIRROR}/${name}"
     mkdir -p "$dest"
     # -L: copy through symlinks so global/ holds real files (ui-skills etc.)
-    rsync -aL --delete "${CANONICAL_SKILLS}/${name}/" "${dest}/"
+    #
+    # --delete 默认关闭：canonical 里少文件（上游改了 skill 布局、npx 换了版本）
+    # 时，只补不删，避免把 Git 里已提交的真实副本删掉。要真正对齐用 --delete-mirror。
+    if [[ "${MIRROR_DELETE:-0}" == "1" ]]; then
+      rsync -aL --inplace --delete "${CANONICAL_SKILLS}/${name}/" "${dest}/"
+    else
+      local would_drop
+      would_drop="$(rsync -aL --dry-run --delete --itemize-changes \
+        "${CANONICAL_SKILLS}/${name}/" "${dest}/" 2>/dev/null \
+        | grep -c '^\*deleting' || true)"
+      kept_files=$((kept_files + ${would_drop:-0}))
+      rsync -aL --inplace "${CANONICAL_SKILLS}/${name}/" "${dest}/"
+    fi
     mirrored=$((mirrored + 1))
   done
 
-  # Drop mirror dirs that no longer exist in canonical
+  if (( kept_files > 0 )); then
+    echo "warning: ${kept_files} mirrored file(s) kept although canonical no longer has them (rerun with --delete-mirror to align exactly)" >&2
+  fi
+
+  # 镜像里多出来的目录默认只告警、不删（只有 --prune-mirror 才真删）。
+  # 目的：canonical 一旦因为迁移/悬空链接而「变瘦」，也不会连带把 Git 里的真实副本删掉。
+  local stale=()
   for dest in "${GLOBAL_MIRROR}"/*/; do
     [[ -d "$dest" ]] || continue
     local name
     name="$(basename "$dest")"
     if [[ ! -e "${CANONICAL_SKILLS}/${name}/SKILL.md" ]]; then
-      rm -rf "$dest"
-      echo "global: removed stale mirror ${name}"
+      stale+=("$name")
     fi
   done
+
+  if (( ${#stale[@]} > 0 )); then
+    if [[ "${PRUNE_MIRROR:-0}" == "1" ]]; then
+      local name
+      for name in "${stale[@]}"; do
+        rm -rf "${GLOBAL_MIRROR}/${name}"
+        echo "global: removed stale mirror ${name}"
+      done
+    else
+      echo "warning: ${#stale[@]} mirror dir(s) not in canonical (kept; rerun with --prune-mirror to drop): ${stale[*]:0:5}..." >&2
+    fi
+  fi
 
   if [[ ! -f "${GLOBAL_MIRROR}/README.md" ]]; then
     cat > "${GLOBAL_MIRROR}/README.md" <<'EOF'
 # global — runtime skills mirror
 
-Full copy of `~/.claude/skills` for Git backup.
+Full copy of `~/.agents/skills` for Git backup.
 
 - **Do not edit here** as the primary source.
-- Edit `../codeskill/<name>/` for engineering skills, `../ui-skills/skills/<name>/` for UI Skills, or `~/.claude/skills/<name>/` for other globals.
+- Edit `../codeskill/<name>/` for engineering skills, `../ui-skills/skills/<name>/` for UI Skills, or `~/.agents/skills/<name>/` for other globals.
 - Then run `~/Documents/code/rule/sync-global-agent-standards.sh`.
 EOF
   fi
@@ -308,6 +467,7 @@ verify_skill_counts() {
       echo "warning: count mismatch for ${target} (got ${n}, want ${canon})" >&2
     fi
   done
+  echo "verify: dsh 原生读取 ${CANONICAL_SKILLS}（rank 500），skill 数 = ${canon}"
   if [[ "$global_n" != "$canon" ]]; then
     echo "warning: global mirror count mismatch (got ${global_n}, want ${canon})" >&2
   fi
@@ -324,59 +484,7 @@ collect_global_rules() {
   fi
 }
 
-sync_rules_to_agents() {
-  if [[ ! -d "$CANONICAL_RULES" ]]; then
-    echo "error: missing canonical rules dir: $CANONICAL_RULES" >&2
-    exit 1
-  fi
-
-  collect_global_rules
-
-  # expected file names (base + .md)
-  local expected=()
-  local base
-  for rule in "${GLOBAL_RULES[@]}"; do
-    base="$(basename "$rule" .mdc)"
-    expected+=("${base}.md")
-  done
-
-  local target
-  for target in "${RULE_AGENT_TARGETS[@]}"; do
-    mkdir -p "$target"
-  done
-
-  local copied=0
-  for rule in "${GLOBAL_RULES[@]}"; do
-    base="$(basename "$rule" .mdc)"
-    for target in "${RULE_AGENT_TARGETS[@]}"; do
-      cp "$rule" "${target}/${base}.md"
-    done
-    copied=$((copied + 1))
-  done
-
-  # prune stale copies no longer in canonical.
-  # Only consider global-*.md so user-authored personal rules in target dirs
-  # (e.g. ~/.claude/rules/my-note.md) are never deleted.
-  shopt -s nullglob
-  for target in "${RULE_AGENT_TARGETS[@]}"; do
-    local f name keep e
-    for f in "${target}"/global-*.md; do
-      name="$(basename "$f")"
-      keep=0
-      for e in "${expected[@]}"; do
-        [[ "$e" == "$name" ]] && keep=1 && break
-      done
-      if [[ "$keep" == "0" ]]; then
-        rm -f "$f"
-        echo "rules: removed stale ${target}/${name}"
-      fi
-    done
-  done
-  shopt -u nullglob
-
-  echo "rules: copied ${copied} global rule(s) to ${#RULE_AGENT_TARGETS[@]} agent directories"
-}
-
+# Cursor 直接读 ~/.cursor/rules；本仓库只做 Git 镜像。
 sync_rules_to_repo() {
   collect_global_rules
 
@@ -418,104 +526,6 @@ sync_rules_to_repo() {
   echo "repo: mirrored ${copied} global rule(s) to ${RULE_REPO}/global/"
 }
 
-deploy_agents_files() {
-  local deployed=0
-  for mapping in "${AGENT_DEPLOYS[@]}"; do
-    local src_name="${mapping%%:*}"
-    local dest="${mapping#*:}"
-    local src="${AGENTS_REPO}/${src_name}"
-
-    if [[ ! -f "$src" ]]; then
-      echo "warning: missing agents template: $src" >&2
-      continue
-    fi
-
-    mkdir -p "$(dirname "$dest")"
-    cp "$src" "$dest"
-    deployed=$((deployed + 1))
-
-    # Claude Code also reads claude.md
-    if [[ "$src_name" == "claude-CLAUDE.md" ]]; then
-      cp "$src" "${HOME}/.claude/claude.md"
-      echo "agents: also deployed claude.md"
-    fi
-  done
-
-  echo "agents: deployed ${deployed} template(s) from ${AGENTS_REPO}/"
-}
-
-sync_vscode_copilot() {
-  mkdir -p "$VSCODE_DIR"
-
-  # Symlinks: rules, skills, agent_KB
-  ln -sfn "$CANONICAL_RULES" "${VSCODE_DIR}/rules"
-  ln -sfn "${HOME}/.codex/skills" "${VSCODE_DIR}/skills"
-  ln -sfn "$AGENT_KB_DIR" "${VSCODE_DIR}/agent_KB"
-
-  # Deploy copilot-instructions.md
-  local src="${AGENTS_REPO}/vscode-copilot-instructions.md"
-  if [[ -f "$src" ]]; then
-    cp "$src" "${VSCODE_DIR}/copilot-instructions.md"
-  else
-    echo "warning: missing vscode-copilot-instructions.md template" >&2
-  fi
-
-  # Deploy deploy-copilot.sh
-  local deploy_script="${RULE_REPO}/scripts/deploy-copilot.sh"
-  if [[ -f "$deploy_script" ]]; then
-    cp "$deploy_script" "${VSCODE_DIR}/deploy-copilot.sh"
-    chmod +x "${VSCODE_DIR}/deploy-copilot.sh"
-  fi
-
-  # Update VSCode settings.json (merge copilot instructions, preserve existing keys)
-  local settings_dir
-  settings_dir="$(dirname "$VSCODE_SETTINGS")"
-  mkdir -p "$settings_dir"
-
-  python3 - "$VSCODE_SETTINGS" <<'PYEOF'
-import json, sys, os
-
-settings_path = sys.argv[1]
-COPILOT_CODEGEN = "You are a senior engineer following global agent standards shared across Cursor, Claude Code, Codex, and VSCode Copilot.\n\n## Resources (read on demand)\n- Rules: ~/.vscode/rules/global-*.mdc\n- Skills: ~/.vscode/skills/<name>/SKILL.md (150+ skills)\n- Skill router: ~/Documents/code/skill/SKILL_ROUTER.md\n- Knowledge base: ~/.vscode/agent_KB/ (protocol: AGENTS.md; writable: inbox/ only)\n\n## Workflow\n- Project-local rules (AGENTS.md, .cursor/rules/, README.md, package.json) override globals.\n- Non-trivial changes: spec first, then implement, then verify.\n- Phase A (plan): explore -> spec -> task breakdown -> plan\n- Phase B (implement): TDD (red -> green -> refactor) + thin slices; UI tasks start with ui-skills-root\n- Phase C (review): verify against acceptance criteria -> code-review-and-quality -> verification-before-completion\n- Phase G (governance): diagnose -> simplify -> verify (behavior unchanged)\n\n## Next.js SaaS\n- Server Components first; Server Actions over API routes (except webhooks/cron)\n- Server Action rules: 'use server' on top, derive userId from session (never accept as arg), auth on first line, Zod validate, DB queries filter by userId, revalidate after mutation\n- Component layers: components/ui/ (shadcn) -> components/shared/ -> components/{domain}/\n- Personalized pages: force-dynamic; never cache user-data RSC\n\n## Security\n- RLS + app-layer userId filter (double insurance)\n- Zod validate all external input\n- Rate limit by userId + operation type; store in DB/Redis\n- AI quota: deduct after success only\n- Secrets via env, never in code\n\n## Performance\n- Same-page UI state (tabs/filters/pagination): setState + history.replaceState, NEVER router.push\n- Write operations: optimistic UI -> persist -> rollback on failure\n- Merge DB reads (Promise.all or CTE)\n- Auth middleware: local session fast-path, remote refresh only when token expiring\n\n## UI Conventions\n- shadcn + CSS variables; semantic tokens (background, foreground, muted, accent, destructive, border, ring)\n- accent = brand color; destructive = independent red; hover uses muted not accent\n- Typography: ui-text-title / ui-text-section / ui-text-body / ui-text-caption\n- Focus rings visible; aria-label on icon buttons; support prefers-reduced-motion\n- Button hover: CSS only (no scale); list entrance: framer-motion stagger; motion vars in lib/motion.ts\n\n## Skill Routing (read SKILL.md when intent matches)\n- Bug: systematic-debugging -> test-driven-development\n- New feature: spec-driven-development -> writing-plans -> incremental-implementation\n- UI task: ui-skills-root (MANDATORY first) -> design-taste-frontend / baseline-ui / improve-ui\n- Review: code-review-and-quality -> verification-before-completion\n- Deploy: deploy-to-vercel -> vercel-post-deploy-verify\n- Simplify: code-simplification / ponytail\n- Security: security-and-hardening\n\n## agent_KB\n- Protocol: ~/Documents/code/agent_KB/AGENTS.md (writable: inbox/ only)\n- Read _meta/index.md, profile/preferences.md, playbooks/, projects/ at start\n- File valuable answers to inbox/; lint via playbooks/wiki-lint\n- New/unhooked repo under ~/Documents/code/: run ~/Documents/code/agent_KB/scripts/hook-project.sh <dir> immediately (creates full AGENTS.md)\n- Tooling backup: ~/Documents/code/rule/agent_KB/"
-COPILOT_SELECTION = "Follow ~/.vscode/rules/global-*.mdc. UI: shadcn + CSS vars, muted hover not accent, CSS for button hover. Server Actions: 'use server', auth first, Zod validate, userId from session. Same-page state: setState not router.push. New code repos: hook-project.sh for AGENTS.md + agent_KB."
-
-try:
-    with open(settings_path, 'r') as f:
-        settings = json.load(f)
-except (FileNotFoundError, json.JSONDecodeError):
-    settings = {}
-
-settings["github.copilot.chat.codeGeneration.instructions"] = [{"text": COPILOT_CODEGEN}]
-settings["github.copilot.chat.editor.selection.instructions"] = [{"text": COPILOT_SELECTION}]
-
-with open(settings_path, 'w') as f:
-    json.dump(settings, f, indent=4, ensure_ascii=False)
-    f.write("\n")
-PYEOF
-
-  echo "vscode: deployed symlinks (rules/skills/agent_KB) + copilot-instructions.md + settings.json"
-}
-
-refresh_project_copilot() {
-  # Refresh .github/copilot-instructions.md in all ~/Documents/code/ projects that already have one
-  local code_dir="${HOME}/Documents/code"
-  local src="${VSCODE_DIR}/copilot-instructions.md"
-  if [[ ! -f "$src" ]]; then
-    echo "warning: no copilot-instructions.md to refresh from" >&2
-    return 0
-  fi
-  local refreshed=0
-  shopt -s nullglob
-  local target
-  for target in "$code_dir"/*/.github/copilot-instructions.md; do
-    [[ -f "$target" ]] || continue
-    cp "$src" "$target"
-    refreshed=$((refreshed + 1))
-  done
-  shopt -u nullglob
-  echo "vscode: refreshed copilot-instructions.md in ${refreshed} project(s)"
-}
-
 # Mirror agent_KB hook scripts/templates into this repo for backup / manual reinstall.
 mirror_agent_kb_tooling() {
   local dest="${RULE_REPO}/agent_KB"
@@ -546,10 +556,6 @@ mirror_agent_kb_tooling() {
     cp "${AGENT_KB_DIR}/projects/_POINTER_TEMPLATE.md" "${dest}/templates/POINTER_TEMPLATE.md"
   fi
 
-  # Keep README / hooks snippet if already authored in repo; do not overwrite README from empty
-  if [[ ! -f "${dest}/README.md" ]]; then
-    echo "warning: ${dest}/README.md missing — add install docs" >&2
-  fi
   if [[ ! -f "${dest}/hooks.json.snippet" ]]; then
     cat >"${dest}/hooks.json.snippet" <<'EOF'
 {
@@ -579,8 +585,11 @@ deploy_daily_sync_agent() {
     return 0
   fi
   mkdir -p "$dest_dir" "${HOME}/Library/Logs/agent-standards-sync"
-  cp "$src" "$dest"
-  chmod +x "$dest"
+  if ! cp "$src" "$dest" 2>/dev/null; then
+    echo "warning: cannot write ${dest} (TCC / 权限) — 沿用已有副本，跳过刷新" >&2
+    return 0
+  fi
+  chmod +x "$dest" 2>/dev/null || true
   echo "daily-sync: refreshed $dest"
 }
 
@@ -618,17 +627,32 @@ deploy_agent_kb_cursor_hook() {
 }
 
 main() {
+  while (( $# > 0 )); do
+    case "$1" in
+      --prune-mirror) PRUNE_MIRROR=1 ;;
+      --delete-mirror) MIRROR_DELETE=1 ;;
+      -h|--help)
+        echo "usage: $(basename "$0") [--prune-mirror] [--delete-mirror]"
+        echo "  --prune-mirror   删除 global/ 里 canonical 已不存在的整个 skill 目录"
+        echo "  --delete-mirror  镜像时逐文件 --delete，使 global/ 与 canonical 完全一致"
+        echo "  (默认两个都是关闭的：镜像只补不删，避免误删 Git 里的真实副本)"
+        exit 0
+        ;;
+      *) echo "warning: unknown option: $1" >&2 ;;
+    esac
+    shift
+  done
+
+  seed_canonical_from_mirror
   sync_codeskills
   sync_uiskills
-  bridge_agents_skills_into_claude
+  deploy_global_standards_skill
+  apply_skill_ignore
   sync_skills
   mirror_skills_to_repo
-  sync_rules_to_agents
   sync_rules_to_repo
-  deploy_agents_files
+  deploy_dsh_agents_md
   verify_skill_counts
-  sync_vscode_copilot
-  refresh_project_copilot
   mirror_agent_kb_tooling
   deploy_agent_kb_cursor_hook
   deploy_daily_sync_agent
@@ -644,15 +668,16 @@ main() {
   echo "Done."
   echo "  codeskill repo   : $CODESKILL_DIR"
   echo "  ui-skills dir    : $UISKILLS_DIR"
-  echo "  skills canonical : $CANONICAL_SKILLS"
+  echo "  skills canonical : $CANONICAL_SKILLS  (Cursor / WorkBuddy / dsh 共用)"
   echo "  skills global    : $GLOBAL_MIRROR"
-  echo "  rules canonical  : $CANONICAL_RULES"
+  echo "  rules canonical  : $CANONICAL_RULES  (Cursor 直接读取)"
   echo "  rules repo mirror: $RULE_REPO/global/"
+  echo "  dsh 全局指令     : ${DSH_HOME}/AGENTS.md"
+  echo "  workbuddy skills : ${WORKBUDDY_HOME}/skills/"
   echo "  agent_KB tooling : $RULE_REPO/agent_KB/"
   echo "  daily-sync       : $HOME/Library/Application Support/agent-standards-sync/daily-sync.sh"
   echo "  commands repo    : $RULE_REPO/commands/"
   echo "  sync script      : $SYNC_SCRIPT"
-  echo "  vscode copilot   : $VSCODE_DIR (symlinks + copilot-instructions.md + settings.json)"
 }
 
 main "$@"

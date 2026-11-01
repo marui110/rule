@@ -14,14 +14,14 @@
 
 ## 手动片段（脚本不可用时）
 
-将以下片段写入业务项目的 `CLAUDE.md`、`AGENTS.md` 或 `.cursor/rules/agent_KB-pointer.mdc`：
+将以下片段写入业务项目的 `AGENTS.md`（Cursor / WorkBuddy / DeepSeek Harness 都读它）或 `.cursor/rules/agent_KB-pointer.mdc`：
 
 ```markdown
 ## 个人知识库（agent_KB）
 
-- 根目录：`/Users/marui/Documents/code/agent_KB`
-- 协议：`/Users/marui/Documents/code/agent_KB/AGENTS.md`
-- 本项目页：`/Users/marui/Documents/code/agent_KB/projects/<repo-name>.md`
+- 根目录：`/Users/rui/Documents/code/agent_KB`
+- 协议：`/Users/rui/Documents/code/agent_KB/AGENTS.md`
+- 本项目页：`/Users/rui/Documents/code/agent_KB/projects/<repo-name>.md`
 - 写入：默认可写 `inbox/`；通用 → memory 可同轮自动晋升；新建 playbook / profile / 项目级须确认
 ```
 

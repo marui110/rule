@@ -1,0 +1,162 @@
+# 屏蔽清单：命中的 skill 不链接、从 canonical 移到 ~/.agents/skills.disabled/（可恢复）
+# 每日同步会尊重此清单，不会把上游更新重新装回来
+
+## 来源 (手工/其他)（46）
+ask-matt
+cavecrew
+caveman
+caveman-help
+ctx-insight
+ctx-purge
+ctx-upgrade
+dingtalk-aicard
+dingtalk-aisearch
+dingtalk-aitable
+dingtalk-calendar
+dingtalk-chat
+dingtalk-contact
+dingtalk-doc
+dingtalk-drive
+dingtalk-event
+dingtalk-mail
+dingtalk-minutes
+dingtalk-misc
+dingtalk-shared
+dingtalk-tag
+dingtalk-todo
+dingtalk-wiki
+directory-submissions
+encrypted-credential-cross-env-migration
+grilling
+implement
+local-shell-tooling-portability
+marketing-council
+preview-first-sync
+prod-error-layered-triage
+remotion-best-practices
+remotion-captions
+remotion-create
+remotion-docs
+remotion-interactivity
+remotion-maps
+remotion-markup
+remotion-multimedia
+remotion-render
+remotion-saas
+remotion-studio
+remotion-upgrade
+runtime-config-source-of-truth
+teach
+wayfinder
+
+## 来源 coreyhaines31/marketingskills（38）
+ad-creative
+aso
+attribution
+churn-prevention
+co-marketing
+cold-email
+community-marketing
+competitor-profiling
+competitors
+copy-editing
+customer-research
+emails
+events
+free-tools
+image
+influencer-marketing
+lead-magnets
+marketing-ideas
+marketing-loops
+marketing-plan
+marketing-psychology
+offers
+onboarding
+paywalls
+popups
+product-marketing
+programmatic-seo
+prospecting
+public-relations
+referrals
+revops
+sales-enablement
+schema
+signup
+site-architecture
+sms
+social
+video
+
+## 来源 addyosmani/agent-skills（15）
+code-review-and-quality
+code-simplification
+constraint-driven-development
+context-engineering
+debugging-and-error-recovery
+doubt-driven-development
+frontend-ui-engineering
+git-workflow-and-versioning
+idea-refine
+incremental-implementation
+interview-me
+planning-and-task-breakdown
+shipping-and-launch
+source-driven-development
+spec-driven-development
+
+## 来源 jakubkrehel/skills（11）
+better-accessibility
+better-colors
+better-interface
+better-layout
+better-typography
+better-ui
+better-writing
+break
+explain-interface
+interface-review
+variant
+
+## 来源 juliusbrussee/caveman（5）
+investigate-first
+lean-build
+migration
+safe-refactor
+surgical-patch
+
+## 来源 ibelick/ui-skills（4）
+component-canvas
+create-canvas
+fixing-metadata
+fixing-motion-performance
+
+## 来源 vercel-labs/agent-skills（4）
+vercel-cli-with-tokens
+vercel-composition-patterns
+vercel-optimize
+web-design-guidelines
+
+## 来源 DietrichGebert/ponytail（3）
+ponytail
+ponytail-audit
+ponytail-review
+
+## 来源 mksglu/context-mode（2）
+ctx-doctor
+ctx-index
+
+## 来源 Leonxlnx/taste-skill（2）
+full-output-enforcement
+redesign-existing-projects
+
+## 来源 mattpocock/skills（1）
+diagnosing-bugs
+
+## 来源 graphify-labs/graphify（1）
+graphify
+
+## 来源 pbakaus/impeccable（1）
+impeccable
+

@@ -1,5 +1,13 @@
 #!/usr/bin/env python3
-"""Sync Python/Node toolchain env to all agents."""
+"""Sync Python/Node toolchain env to the agents installed on this machine.
+
+落地位置：
+  - Cursor      ~/Library/Application Support/Cursor/User/settings.json（终端 PATH + python/node）
+  - 登录 shell  ~/.zprofile（GUI 应用 Cursor / WorkBuddy / DeepSeek Harness 从登录 shell 继承 PATH）
+
+WorkBuddy 与 DeepSeek Harness 没有可脚本化的 toolchain 配置文件，
+统一依赖登录 shell 的 PATH（GUI 从 launchd 继承，重启应用后生效）。
+"""
 
 from __future__ import annotations
 
@@ -14,8 +22,6 @@ RULE_REPO = Path(__file__).resolve().parent.parent
 CANONICAL_PATH = RULE_REPO / "env" / "canonical.json"
 
 CURSOR_SETTINGS = HOME / "Library/Application Support/Cursor/User/settings.json"
-CLAUDE_SETTINGS = HOME / ".claude/settings.json"
-CODEX_CONFIG = HOME / ".codex/config.toml"
 ZPROFILE = HOME / ".zprofile"
 
 
@@ -67,64 +73,12 @@ def save_json(path: Path, data: dict[str, Any]) -> None:
         handle.write("\n")
 
 
-def deep_merge(base: dict[str, Any], patch: dict[str, Any]) -> dict[str, Any]:
-    merged = dict(base)
-    for key, value in patch.items():
-        if isinstance(value, dict) and isinstance(merged.get(key), dict):
-            merged[key] = deep_merge(merged[key], value)
-        else:
-            merged[key] = value
-    return merged
-
-
-def deploy_vscode_settings(path: Path, canonical: dict[str, Any], label: str) -> None:
-    settings = load_json(path)
+def deploy_cursor_settings(canonical: dict[str, Any]) -> None:
+    settings = load_json(CURSOR_SETTINGS)
     settings["terminal.integrated.env.osx"] = dict(canonical["terminalEnvOsx"])
-    settings.update(canonical["vscodeKeys"])
-    save_json(path, settings)
-    print(f"deploy: {label} -> {path}")
-
-
-def deploy_claude(canonical: dict[str, Any]) -> None:
-    settings = load_json(CLAUDE_SETTINGS)
-    env = settings.get("env", {})
-    env.update(canonical.get("claudeEnv", {"PATH": canonical["path"]}))
-    settings["env"] = env
-    save_json(CLAUDE_SETTINGS, settings)
-    print(f"deploy: claude -> {CLAUDE_SETTINGS} (toolchain env)")
-
-
-def strip_shell_environment_policy(text: str) -> str:
-    lines = text.splitlines()
-    kept: list[str] = []
-    skipping = False
-    for line in lines:
-        if line.strip() == "[shell_environment_policy]":
-            skipping = True
-            continue
-        if skipping:
-            if re.match(r"^\[", line):
-                skipping = False
-                kept.append(line)
-            continue
-        kept.append(line)
-    return "\n".join(kept).rstrip() + "\n"
-
-
-def deploy_codex(canonical: dict[str, Any]) -> None:
-    if not CODEX_CONFIG.exists():
-        print(f"deploy: skip codex (missing {CODEX_CONFIG})")
-        return
-
-    base = strip_shell_environment_policy(CODEX_CONFIG.read_text(encoding="utf-8"))
-    block = (
-        "[shell_environment_policy]\n"
-        'inherit = "core"\n'
-        "experimental_use_profile = true\n"
-        f'set = {{ PATH = "{canonical["path"]}" }}\n'
-    )
-    CODEX_CONFIG.write_text(base.rstrip() + "\n\n" + block, encoding="utf-8")
-    print(f"deploy: codex -> {CODEX_CONFIG} (shell_environment_policy)")
+    settings.update(canonical["cursorKeys"])
+    save_json(CURSOR_SETTINGS, settings)
+    print(f"deploy: cursor -> {CURSOR_SETTINGS} (terminal PATH + toolchain keys)")
 
 
 def deploy_zprofile(canonical: dict[str, Any]) -> None:
@@ -152,7 +106,7 @@ def deploy_zprofile(canonical: dict[str, Any]) -> None:
     text = text.rstrip()
     text = f"{text}\n\n{block}\n" if text else f"{block}\n"
     ZPROFILE.write_text(text, encoding="utf-8")
-    print(f"deploy: login shell -> {ZPROFILE}")
+    print(f"deploy: login shell -> {ZPROFILE} (WorkBuddy / DeepSeek Harness 继承此 PATH)")
 
 
 def verify(canonical: dict[str, Any]) -> None:
@@ -171,9 +125,7 @@ def main() -> int:
 
     verify(canonical)
 
-    deploy_vscode_settings(CURSOR_SETTINGS, canonical, "cursor")
-    deploy_claude(canonical)
-    deploy_codex(canonical)
+    deploy_cursor_settings(canonical)
     deploy_zprofile(canonical)
 
     print("Done.")

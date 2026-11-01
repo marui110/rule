@@ -16,7 +16,7 @@ alwaysApply: true
 **不要等用户说「跑 ui-skills」。** 分析用户意图后，只要命中下方任一信号，**本轮第一个动作**必须启动路由：
 
 1. 执行 `npx ui-skills start`（优先；可再 `categories` / `list` / `get`），**或**
-2. 直接读 `~/.claude/skills/ui-skills-root/SKILL.md`（CLI 不可用时）
+2. 直接读 `~/.agents/skills/ui-skills-root/SKILL.md`（CLI 不可用时）
 
 然后按输出加载 ≤3 个 skill，再读代码 / 实现。
 
@@ -72,7 +72,7 @@ npx ui-skills get <slug>
 
 ## jakubkrehel/skills（L2 叠加）
 
-源：https://github.com/jakubkrehel/skills · 运行时：`~/.agents/skills/` → bridge → `~/.claude/skills/` · 镜像：`~/Documents/code/skill/global/`
+源：https://github.com/jakubkrehel/skills · 运行时：`~/.agents/skills/`（canonical）→ 各端 symlink · 镜像：`~/Documents/code/skill/global/`
 
 先走上方 ui-skills 默认栈后，按意图叠加（同轮总 Read skill ≤3）：
 
@@ -95,4 +95,4 @@ npx skills add jakubkrehel/skills -g -y -a cursor
 ~/Documents/code/rule/sync-global-agent-standards.sh
 ```
 
-权威副本：`~/Documents/code/skill/ui-skills/skills/<name>` → `~/.claude/skills/`；jakubkrehel 经 `~/.agents/skills` bridge 后镜像进 `global/`。
+权威副本：`~/Documents/code/skill/ui-skills/skills/<name>` → `~/.agents/skills/`；jakubkrehel 直接装在 `~/.agents/skills`，一并镜像进 `global/`。

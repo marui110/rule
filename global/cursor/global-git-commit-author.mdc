@@ -1,0 +1,53 @@
+---
+description: Commit/push 必须用仓库历史 Author，禁止本机 *.local 自动身份
+alwaysApply: true
+---
+
+# Git Commit 作者身份（硬规则）
+
+本机未配置 `user.name` / `user.email` 时，Git 会落到 `Rui <rui@*.local>` 之类机器名邮箱。
+**对 GitHub 贡献图与审计是错误主体。已重复出错，禁止再犯。**
+
+## 硬性要求
+
+1. **Never** `git config` / `git config --global` 改身份（用户未明确要求时）。
+2. **每次** `git commit` **必须**用环境变量覆盖 Author **与** Committer，取自该仓 `git log` 高频身份。
+3. **Commit 成功后立刻校验**：
+
+```bash
+git log -1 --format='%an <%ae>'
+```
+
+若匹配 `*.local`、空邮箱、或与仓史高频 Author 不一致 → **立刻** `amend` 纠正（仅当该 commit 是本会话刚创建且未 push；已 push 须用户明确同意后再 rewrite + force-push）。
+4. **Never** 在未设置下列环境变量时裸跑 `git commit`。
+
+## AI_CMA / Outangle 仓默认身份
+
+```text
+marui110 <i_marui@foxmail.com>
+```
+
+其它仓：先 `git log -5 --format='%an <%ae>'`，用出现次数最多的一对。
+
+## 标准提交命令
+
+```bash
+GIT_AUTHOR_NAME='marui110' \
+GIT_AUTHOR_EMAIL='i_marui@foxmail.com' \
+GIT_COMMITTER_NAME='marui110' \
+GIT_COMMITTER_EMAIL='i_marui@foxmail.com' \
+git commit -m "$(cat <<'EOF'
+type(scope): message
+
+EOF
+)"
+
+git log -1 --format='%an <%ae>'   # 必须确认不是 *.local
+```
+
+其它仓把四行里的 name/email 换成该仓高频 Author。
+
+## 与其它规则的关系
+
+- 仍遵守：未要求不 commit / 不 push；不改 git config；不 force-push main（除非用户明确要求）。
+- 知识库：`agent_KB/memory/2026-10-23-git-author-match-repo.md`

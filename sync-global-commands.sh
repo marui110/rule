@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# Sync slash commands from rule repo to Cursor / Claude Code / Codex.
+# Sync slash commands from rule repo to Cursor.
+# 本机只有 Cursor 有用户级命令目录（~/.cursor/commands）；
+# WorkBuddy / DeepSeek Harness 无等价目录，不参与部署。
 set -euo pipefail
 
 HOME="${HOME:-$HOME}"
@@ -9,8 +11,6 @@ CANONICAL_COMMANDS="${RULE_REPO}/commands"
 
 COMMAND_TARGETS=(
   "${HOME}/.cursor/commands"
-  "${HOME}/.claude/commands"
-  "${HOME}/.codex/commands"
 )
 
 if [[ ! -d "$CANONICAL_COMMANDS" ]]; then

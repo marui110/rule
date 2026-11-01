@@ -5,7 +5,7 @@
 ## 步骤
 
 1. 读取 `~/Documents/code/skill/codeskill/evolve-skills/SKILL.md` 并严格遵循
-2. codeskill 改 `~/Documents/code/skill/codeskill/`；其余改 `~/.claude/skills/`
+2. codeskill 改 `~/Documents/code/skill/codeskill/`；其余改 `~/.agents/skills/`
 3. 运行：
 
 ```bash

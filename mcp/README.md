@@ -12,12 +12,13 @@
 
 ## 部署目标
 
+本机 agent：**Cursor** · **WorkBuddy** · **DeepSeek Harness**。
+
 | Agent | 路径 | 格式说明 |
 |-------|------|----------|
 | Cursor | `~/.cursor/mcp.json` | `{ "url" }` 或 `{ "command", "args" }` |
-| Claude Code | `~/.claude.json` → `mcpServers` | `{ "type": "http\|stdio", ... }` |
-| Codex | `~/.codex/config.toml` → `[mcp_servers.*]` | TOML，HTTP / stdio |
-| VS Code Copilot | `~/Library/Application Support/Code/User/mcp.json` | `{ "servers": { ... } }`（合并保留本地项如 pencil） |
+| WorkBuddy | `~/.workbuddy/mcp.json` | `{ "mcpServers": { "type": "http\|stdio", ... } }`（合并写入，保留设置页里自己加的项） |
+| DeepSeek Harness | 不自动写入 | MCP 由 app 设置页 / `~/.dsh/profiles/desktop/cordis.patch.yml` 的 `dsh-mcp-client` 条目管理 |
 
 ## 用法
 
@@ -71,8 +72,10 @@
 
 ## 注意
 
-- Claude Code 的 MCP **必须**写在 `~/.claude.json`，写在 `~/.claude/settings.json` 无效
-- Codex OAuth 类 MCP（如 Vercel）需在 Codex 内单独登录一次
+- WorkBuddy 的 MCP 存在 `~/.workbuddy/mcp.json`，同步时按 server 名合并，不会覆盖你手动加的项
+- WorkBuddy / DeepSeek Harness 里 OAuth 类 MCP（如 Vercel）需在各自 app 内单独登录一次
+- DeepSeek Harness 的 MCP 走它自己的配置层（设置页 / `cordis.patch.yml`），本脚本不代写，避免与 app 的 patch 机制打架
+- `~/.cursor/mcp.json` 若被 root 占用（历史上 sudo 写过）会写入失败，报错里带 `sudo chown` 修复命令；WorkBuddy 端不受影响
 - 本地密钥（如 `FIRECRAWL_API_KEY`）**不放** `mcp/canonical.json`，放 `mcp/secrets.local.json`。同步时自动注入对应 server 的 `env`
 - `chrome-devtools` 默认带 `--no-usage-statistics`；需要完整浏览器调试时确保本机已装 Chrome
 - `context-mode` skill 依赖同名 MCP；重装 skill 后务必再跑一次 `sync-global-mcp.sh` / `sync-global-agent-standards.sh`
