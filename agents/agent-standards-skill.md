@@ -30,7 +30,7 @@ description: 全局工程规范入口（Cursor global-*.mdc 的镜像）。改�
 | Git 全量镜像 | `~/Documents/code/skill/global/<name>/` |
 | 场景路由 / 全量目录 | `~/Documents/code/skill/SKILL_ROUTER.md`、`SKILLS_INDEX.md` |
 
-**不要直接改** `~/.cursor/skills`、`~/.workbuddy/skills`（都是 symlink）；改 codeskill / ui-skills / `~/.agents/skills`，然后跑同步。
+**不要直接改** `~/.cursor/skills`、`~/.workbuddy/skills`（都是 symlink）；改 codeskill / ui-skills / `~/.agents/skills`，再手动补 symlink（`ln -sfn ~/.agents/skills/<name> ~/.cursor/skills/<name>`）。
 
 ## 自动触发（命中意图先读 SKILL.md，同轮只 1 个 L1 主 skill）
 
@@ -62,12 +62,16 @@ description: 全局工程规范入口（Cursor global-*.mdc 的镜像）。改�
 - 默认可写仅 `inbox/`；通用结论可同轮晋升 `memory/`；playbook / profile / 项目级须确认
 - `~/Documents/code/` 下新建或打开未挂接仓库 → 先跑 `~/Documents/code/agent_KB/scripts/hook-project.sh <dir>`
 
-## 同步
+## 落地（手动，脚本已于 2026-11-01 删除）
 
-```bash
-~/Documents/code/rule/sync-global-agent-standards.sh   # skills + rules + dsh AGENTS.md + agent_KB hook
-~/Documents/code/rule/sync-global-commands.sh          # Cursor slash 命令
-~/Documents/code/rule/sync-global-mcp.sh               # Cursor + WorkBuddy MCP
-~/Documents/code/rule/sync-global-env.sh               # Python / Node 运行时
-~/Documents/code/rule/daily-sync-agent-standards.sh    # 含上游拉取（每日 09:00 定时）
-```
+本机不再有 `sync-global-*.sh` / `daily-sync*.sh` / 定时任务。改完规则或 skill 后手动执行：
+
+| 目标 | 命令 |
+|------|------|
+| Cursor 规则 | `cp ~/Documents/code/rule/global/cursor/*.mdc ~/.cursor/rules/` |
+| Cursor 命令 | `cp ~/Documents/code/rule/commands/*.md ~/.cursor/commands/` |
+| dsh 全局指令 | `cp ~/Documents/code/rule/agents/agent-standards-skill.md ~/.dsh/AGENTS.md` |
+| WorkBuddy/Cursor 用户级 skill | `cp ~/Documents/code/rule/agents/agent-standards-skill.md ~/.agents/skills/global-agent-standards/SKILL.md` |
+| MCP | `python3 ~/Documents/code/rule/scripts/sync-global-mcp.py` |
+| 运行时 | `python3 ~/Documents/code/rule/scripts/sync-global-env.py` |
+| 新 skill 链接 | `ln -sfn ~/.agents/skills/<name> ~/.cursor/skills/<name>`，WorkBuddy 同法 |

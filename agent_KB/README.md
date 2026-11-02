@@ -7,10 +7,10 @@
 | 角色 | 路径 |
 |------|------|
 | **运行时权威** | `~/Documents/code/agent_KB/scripts/`、`_templates/`、`AGENTS.md` |
-| **本仓备份** | `~/Documents/code/rule/agent_KB/`（由 `sync-global-agent-standards.sh` 镜像） |
+| **本仓备份** | `~/Documents/code/rule/agent_KB/`（手动 `rsync` 备份，同步脚本已删除） |
 | **协议** | `~/Documents/code/agent_KB/AGENTS.md`（各 Agent 入口均 `@` / 引用） |
 
-日常改脚本：先改 `agent_KB/`，再跑同步 → 回写本目录。
+日常改脚本：先改 `~/Documents/code/agent_KB/`，再 `rsync -a` 回写本目录。
 
 ## 目录
 
@@ -43,15 +43,11 @@ chmod +x ~/Documents/code/agent_KB/scripts/*.sh
 # 3. 安装 Cursor 自动挂接
 ~/Documents/code/agent_KB/scripts/install-cursor-auto-hook.sh
 
-# 4. 全量同步各 Agent 规则/入口
-~/Documents/code/rule/sync-global-agent-standards.sh
+# 4. 回写本仓备份
+rsync -a ~/Documents/code/agent_KB/scripts/ ~/Documents/code/rule/agent_KB/scripts/
 ```
 
-或只跑同步脚本（会镜像备份 + 部署 Cursor hook）：
-
-```bash
-~/Documents/code/rule/sync-global-agent-standards.sh
-```
+> 2026-11-01 起 `sync-global-agent-standards.sh` 已删除，规则/入口全部手动 `cp`（见 `~/Documents/code/rule/AGENTS.md`）。
 
 ## 手动挂接单个项目
 

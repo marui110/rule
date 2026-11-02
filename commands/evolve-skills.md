@@ -6,10 +6,12 @@
 
 1. 读取 `~/Documents/code/skill/codeskill/evolve-skills/SKILL.md` 并严格遵循
 2. codeskill 改 `~/Documents/code/skill/codeskill/`；其余改 `~/.agents/skills/`
-3. 运行：
+3. 手动落地（无同步脚本）：
 
 ```bash
-~/Documents/code/rule/sync-global-agent-standards.sh
+# 改的是 ~/.agents/skills 里的 skill → 补 symlink 即可
+ln -sfn ~/.agents/skills/<name> ~/.cursor/skills/<name>
+ln -sfn ~/.agents/skills/<name> ~/.workbuddy/skills/<name>
 ```
 
 4. 用 3 条以内 bullet 向用户说明：触发场景、改了哪个 skill、为何改

@@ -1,25 +1,29 @@
 # Sync Global Skills
 
-拉取上游 skill 源，部署到 `~/.agents/skills/`（canonical），链接到 Cursor / WorkBuddy（dsh 原生读取），并镜像到 `~/Documents/code/skill/global/`。
+把上游 skill 落到 `~/.agents/skills/`（canonical），再链接给 Cursor / WorkBuddy（dsh 原生读取）。
 
-**推荐（含上游拉取）：**
+> 2026-11-01 起 `sync-global-*.sh`、`daily-sync*.sh`、LaunchAgent 定时任务全部删除，以下是纯手动流程。
 
-```bash
-~/Documents/code/rule/daily-sync-agent-standards.sh
-```
-
-仅部署（不拉上游）：
+## 步骤
 
 ```bash
-~/Documents/code/rule/sync-global-agent-standards.sh
+# 1. 更新上游（ibelick/ui-skills 等）
+npx skills add ibelick/ui-skills -g -y
+npx skills update -g
+
+# 2. codeskill 权威源 → canonical
+cp -R ~/Documents/code/skill/codeskill/* ~/.agents/skills/
+
+# 3. 给 Cursor / WorkBuddy 补链接
+for d in ~/.agents/skills/*/; do
+  n=$(basename "$d")
+  ln -sfn "$HOME/.agents/skills/$n" "$HOME/.cursor/skills/$n"
+  ln -sfn "$HOME/.agents/skills/$n" "$HOME/.workbuddy/skills/$n"
+done
 ```
 
-定时：每天 09:00 LaunchAgent `com.user.agent-standards-daily-sync`（安装：`scripts/install-daily-sync.sh`）。
+## 完成后确认
 
-完成后确认：
-
-- ui-skills `skills/` 已相对 ibelick 上游更新（经 `.git-upstream`）
-- `~/Documents/code/skill/codeskill/` 已部署到 `~/.agents/skills/`
-- `~/Documents/code/skill/ui-skills/skills/` 已同步到 `~/.agents/skills/`
-- Cursor / WorkBuddy 的 skill 数量与 canonical 一致；`~/.dsh/AGENTS.md` 已刷新
-- 日志：`~/Library/Logs/agent-standards-sync/`
+- `~/.agents/skills/` 里 `SKILL.md` 齐全、无悬空 symlink
+- Cursor / WorkBuddy 的 skill 数量与 canonical 一致
+- `~/.dsh/AGENTS.md` 若改过规范内容，需手动 `cp` 一次

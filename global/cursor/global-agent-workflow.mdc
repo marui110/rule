@@ -51,7 +51,7 @@ alwaysApply: true
 | 场景 | 技能 |
 |------|------|
 | 会话启动、查找 skill | `using-agent-skills` → `SKILL_ROUTER.md` |
-| 纠正 / 踩坑写回 skill | `evolve-skills` → 跑 `sync-global-agent-standards.sh` |
+| 纠正 / 踩坑写回 skill | `evolve-skills` → 改 `~/.agents/skills/` 后手动补 symlink |
 | 需求尚不清晰 | `interview-me` |
 | 概念发散 / 收敛 | `idea-refine` |
 | PRD / 需求文档 / 产品规划 | `prd-writer` |

@@ -92,7 +92,8 @@ npx ui-skills get <slug>
 ```bash
 npx skills add ibelick/ui-skills -g -y
 npx skills add jakubkrehel/skills -g -y -a cursor
-~/Documents/code/rule/sync-global-agent-standards.sh
+# 再手动补链接（同步脚本已删除）
+ln -sfn ~/.agents/skills/<name> ~/.cursor/skills/<name>
 ```
 
 权威副本：`~/Documents/code/skill/ui-skills/skills/<name>` → `~/.agents/skills/`；jakubkrehel 直接装在 `~/.agents/skills`，一并镜像进 `global/`。

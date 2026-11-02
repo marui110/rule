@@ -6,7 +6,7 @@
 |------|------|
 | 全局（跨项目） | `~/.cursor/rules/global-*.mdc`（见 `global-agent-manifest.mdc`） |
 | 全局 Skills（运行时 canonical） | `~/.agents/skills/` → Cursor / WorkBuddy symlink；dsh 原生读取 |
-| **Skill 生效清单** | `skills/keep.txt`（白名单，当前 69 个）· `skills/ignore.txt`（黑名单）· 停用项在 `~/.agents/skills.disabled/`；见 `skills/README.md` |
+| **Skill 生效范围** | `~/.agents/skills/` 当前 **69 个**（2026-11-01 精简，原 202 个已停用删除） |
 | Git 全量镜像 | `~/Documents/code/skill/global/` |
 | 场景路由 / 目录 | `~/Documents/code/skill/SKILL_ROUTER.md`、`SKILLS_INDEX.md` |
 | codeskill 权威源 | `~/Documents/code/skill/codeskill/`（含 `evolve-skills`） |
@@ -19,39 +19,21 @@
 
 本地规则优先于全局。命中意图时**自动**读对应 skill（见 `SKILL_ROUTER.md` / `global-agent-workflow`）。
 
-**同步所有 Agent + 本仓库：**
+**维护方式：全手动（2026-11-01 起同步脚本已全部删除）**
 
-```bash
-~/Documents/code/rule/sync-global-agent-standards.sh
-```
+本仓不再提供 `sync-global-*.sh`、`daily-sync*.sh` 与定时任务。改完本仓内容后，按下表手动落地：
 
-canonical（`~/.agents/skills`）如果因为历史迁移出现悬空 symlink，脚本会先用 Git 镜像
-`~/Documents/code/skill/global/` 的真实副本自愈（`seed` 步骤），再往外发 symlink。
-镜像里多出来的目录默认只告警不删；确认要清理时用 `sync-global-agent-standards.sh --prune-mirror`。
+| 改了什么 | 怎么生效 |
+|----------|----------|
+| `global/cursor/*.mdc` | `cp global/cursor/*.mdc ~/.cursor/rules/`（Cursor 直接读这里） |
+| `commands/*.md` | `cp commands/*.md ~/.cursor/commands/` |
+| `agents/agent-standards-skill.md` | `cp agents/agent-standards-skill.md ~/.agents/skills/global-agent-standards/SKILL.md`；同一份内容再 `cp agents/agent-standards-skill.md ~/.dsh/AGENTS.md` |
+| 新增 skill | `npx skills add <owner/repo> -g -y`（装进 `~/.agents/skills/`），再 `ln -sfn ~/.agents/skills/<name> ~/.cursor/skills/<name>` 与 `~/.workbuddy/skills/<name>` |
+| MCP | 手改 `~/.cursor/mcp.json` 与 `~/.workbuddy/mcp.json`，字段参考 `mcp/canonical.json`；细则 `mcp/README.md` |
 
-**同步 Slash 命令（Cursor）：**
+运行时环境（已固化，无需再同步）：Python → `~/.local/bin/python3`（uv，3.15.0）；Node → `/opt/homebrew/bin/node`。详见 `env/README.md`。
 
-```bash
-~/Documents/code/rule/sync-global-commands.sh
-```
-
-**同步 MCP（canonical → Cursor / WorkBuddy；dsh 走自身设置页）：**
-
-```bash
-~/Documents/code/rule/sync-global-mcp.sh --import   # 先从 Cursor 导入再部署
-~/Documents/code/rule/sync-global-mcp.sh            # 仅按 mcp/canonical.json 部署
-```
-
-备份源：`mcp/canonical.json`（含 `chrome-devtools` 等）。细则：`mcp/README.md`。
-**统一 Python / Node 运行时：**
-
-```bash
-~/Documents/code/rule/sync-global-env.sh
-```
-
-- Python → uv：`~/.local/bin/python3`（当前 3.15.0）
-- Node.js → Homebrew（`/opt/homebrew/bin/node`）
-- 详见 `env/README.md`
+MCP 备份源：`mcp/canonical.json`（含 `chrome-devtools` 等）。细则：`mcp/README.md`。
 
 ## UI Skills
 
@@ -61,23 +43,22 @@ canonical（`~/.agents/skills`）如果因为历史迁移出现悬空 symlink，
 2. 再加载选出的 skill（≤3）
 3. 细则见 `global-ui-skills.mdc`
 
-更新：
+更新上游 skill：
 
 ```bash
-# 手动立刻更新上游 + 部署到各 Agent
-~/Documents/code/rule/daily-sync-agent-standards.sh
-
-# 或分步
-npx skills add ibelick/ui-skills -g -y   # 可选；日常由 daily-sync 经 .git-upstream 更新 skills/
-~/Documents/code/rule/sync-global-agent-standards.sh
+npx skills add ibelick/ui-skills -g -y    # 装进 ~/.agents/skills/
+npx skills update -g                      # 全量更新已装 skill
 ```
 
-**定时（每天 09:00）**：LaunchAgent `com.user.agent-standards-daily-sync`  
-- 脚本：`~/Library/Application Support/agent-standards-sync/daily-sync.sh`（权威源 `scripts/daily-sync.sh`）  
-- 会先拉 ui-skills 上游 / skill monorepo，再跑全量 sync  
-- 安装/重载：`~/Documents/code/rule/scripts/install-daily-sync.sh`  
-- 若后台报 `Operation not permitted`：给 `/bin/bash` 开「完全磁盘访问权限」  
-- 日志：`~/Library/Logs/agent-standards-sync/`
+装完后想给 Cursor / WorkBuddy 用，需要自己补链接：
+
+```bash
+ln -sfn ~/.agents/skills/<name> ~/.cursor/skills/<name>
+ln -sfn ~/.agents/skills/<name> ~/.workbuddy/skills/<name>
+```
+
+> 定时任务（LaunchAgent `com.user.agent-standards-daily-sync`）、`scripts/daily-sync.sh`、
+> `~/Library/Logs/agent-standards-sync/` 已于 2026-11-01 全部删除，不再自动同步。
 
 ## Skills 自进化
 
@@ -87,7 +68,7 @@ npx skills add ibelick/ui-skills -g -y   # 可选；日常由 daily-sync 经 .gi
 - Git 镜像：`~/Documents/code/skill/global/`
 - Meta skill：`evolve-skills`
 - 规则：`global-skills-evolution.mdc`
-- 用户纠正 / 重复踩坑 → 读 `evolve-skills` → 改对应权威源 → 跑同步脚本
+- 用户纠正 / 重复踩坑 → 读 `evolve-skills` → 改对应权威源 → 手动 `cp` 落地（见上表）
 
 ## 个人知识库
 
@@ -97,6 +78,6 @@ npx skills add ibelick/ui-skills -g -y   # 可选；日常由 daily-sync 经 .gi
 - 写入：仅 `inbox/`；正式区需用户确认晋升
 - 工具备份 / Cursor 自动挂接：`agent_KB/`（本仓）+ `scripts/hook-project.sh`
 - 新业务仓：`~/Documents/code/agent_KB/scripts/hook-project.sh <dir>` 创建完整 `AGENTS.md`
-- 安装自动 hook：`~/Documents/code/agent_KB/scripts/install-cursor-auto-hook.sh`（同步脚本也会部署）
+- 安装自动 hook：`~/Documents/code/agent_KB/scripts/install-cursor-auto-hook.sh`
 
 工具与模板：`agent_KB/scripts/`、`agent_KB/templates/`。

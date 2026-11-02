@@ -32,11 +32,13 @@ alwaysApply: true
 ## 同步命令
 
 ```bash
-# codeskill + ui-skills → ~/.agents/skills → Cursor/WorkBuddy symlink → global/ 镜像 + rules + 全局规范（skill + ~/.dsh/AGENTS.md）
-~/Documents/code/rule/sync-global-agent-standards.sh
+# 2026-11-01 起同步脚本已删除，改为手动：canonical → 各端 symlink
+ln -sfn ~/.agents/skills/<name> ~/.cursor/skills/<name>
+ln -sfn ~/.agents/skills/<name> ~/.workbuddy/skills/<name>
 
-# Slash 命令（Cursor）
-~/Documents/code/rule/sync-global-commands.sh
+# 规则 / 命令落地
+cp ~/Documents/code/rule/global/cursor/*.mdc ~/.cursor/rules/
+cp ~/Documents/code/rule/commands/*.md ~/.cursor/commands/
 ```
 
 ## 约束

@@ -37,8 +37,10 @@ alwaysApply: true
 安装/同步：
 
 ```bash
-~/Documents/code/rule/sync-global-agent-standards.sh   # codeskill + ui-skills + skills + global镜像 + rules + 全局规范落地
-~/Documents/code/rule/sync-global-commands.sh          # slash 命令（Cursor）
+# 2026-11-01 起同步脚本已删除，改为手动落地：
+cp ~/Documents/code/rule/global/cursor/*.mdc ~/.cursor/rules/    # 规则
+cp ~/Documents/code/rule/commands/*.md ~/.cursor/commands/        # slash 命令
+ln -sfn ~/.agents/skills/<name> ~/.cursor/skills/<name>           # 新 skill 链接
 ```
 
 ## 本项目沉淀的规范 Skill
@@ -84,10 +86,10 @@ alwaysApply: true
 | 项 | 路径 |
 |----|------|
 | Canonical 备份 | `~/Documents/code/rule/mcp/canonical.json` |
-| 同步脚本 | `~/Documents/code/rule/sync-global-mcp.sh` |
+| 同步入口 | `python3 ~/Documents/code/rule/scripts/sync-global-mcp.py` |
 | 说明 | `~/Documents/code/rule/mcp/README.md` |
 
-部署目标：Cursor（`~/.cursor/mcp.json`）/ WorkBuddy（`~/.workbuddy/mcp.json`）；DeepSeek Harness 的 MCP 走它自己的设置页 / `cordis.patch.yml`，不自动写。新增服务器写进 `canonical.json` 后跑同步即可（密钥走 `secrets.local.json`）。已含 `chrome-devtools`（[ChromeDevTools/chrome-devtools-mcp](https://github.com/ChromeDevTools/chrome-devtools-mcp)）、`context-mode`（[mksglu/context-mode](https://github.com/mksglu/context-mode)）。
+部署目标：Cursor（`~/.cursor/mcp.json`）/ WorkBuddy（`~/.workbuddy/mcp.json`）；DeepSeek Harness 的 MCP 走它自己的设置页 / `cordis.patch.yml`，不自动写。新增服务器写进 `canonical.json` 后跑 `python3 scripts/sync-global-mcp.py`（密钥走 `secrets.local.json`）。已含 `chrome-devtools`（[ChromeDevTools/chrome-devtools-mcp](https://github.com/ChromeDevTools/chrome-devtools-mcp)）、`context-mode`（[mksglu/context-mode](https://github.com/mksglu/context-mode)）。
 
 ## Context Mode（mksglu/context-mode）
 
@@ -149,11 +151,11 @@ alwaysApply: true
 # 挂接单个项目
 ~/Documents/code/agent_KB/scripts/hook-project.sh ~/Documents/code/<repo>
 
-# 安装 Cursor 自动创建 AGENTS.md（也可由 sync 脚本部署）
+# 安装 Cursor 自动创建 AGENTS.md
 ~/Documents/code/agent_KB/scripts/install-cursor-auto-hook.sh
 
-# 全量同步（镜像备份到 rule/ + 部署各 Agent 入口 + Cursor hook）
-~/Documents/code/rule/sync-global-agent-standards.sh
+# 规范入口落地（手动）
+cp ~/Documents/code/rule/agents/agent-standards-skill.md ~/.dsh/AGENTS.md
 ```
 
 ## 会话启动
