@@ -26,7 +26,6 @@ uv python install 3.15 --default --preview-features python-install-default
 | Cursor | `~/Library/Application Support/Cursor/User/settings.json` | `terminal.integrated.env.osx` + python/node 解释器键 |
 | 登录 shell | `~/.zprofile` | 受管 PATH 块 |
 | WorkBuddy | `~/.workbuddy/app/app-config.json` → `bundledRuntime` | 关掉自带托管运行时，回落到系统检测（uv python 3.15 / Homebrew node） |
-| DeepSeek Harness | 无需配置 | 启动时跑 `$SHELL -ilc` 读登录 shell 环境，自动跟随 `~/.zprofile` |
 
 ### WorkBuddy 使用 uv Python / 系统 Node
 

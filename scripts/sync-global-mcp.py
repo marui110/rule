@@ -1,9 +1,7 @@
 #!/usr/bin/env python3
 """Sync MCP servers from canonical config to Cursor and WorkBuddy.
 
-本机 agent：Cursor / WorkBuddy / DeepSeek Harness。
-DeepSeek Harness 的 MCP 由它自己的配置层（cordis profile patch / 设置页）管理，
-不落普通 JSON 文件，故不参与自动部署。
+本机 agent：Cursor / WorkBuddy。
 """
 
 from __future__ import annotations
@@ -241,7 +239,7 @@ def deploy_all(canonical: dict[str, Any]) -> None:
         except SystemExit as exc:            # 单个目标失败不阻断其他目标
             failures += 1
             print(str(exc) or f"error: deploy {label} failed", file=sys.stderr)
-    print("note: deepseek harness MCP 在 app 设置页 / cordis profile patch 里管理，未自动写入")
+    print("note: 各 Agent 的 OAuth 类 MCP（如 Vercel）需在 app 内单独登录一次")
     if failures:
         print(f"warning: {failures} target(s) skipped", file=sys.stderr)
 

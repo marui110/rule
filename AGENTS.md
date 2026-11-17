@@ -1,17 +1,17 @@
 # Agent 指令
 
-本机 agent / IDE：**Cursor** · **WorkBuddy** · **DeepSeek Harness**（Claude Code / Codex / VS Code Copilot / CC Switch / Trae 已移除）。
+本机 agent / IDE：**Cursor** · **WorkBuddy**（Claude Code / Codex / VS Code Copilot / CC Switch / Trae / DeepSeek Harness 已移除）。
 
 | 层级 | 路径 |
 |------|------|
 | 全局（跨项目） | `~/.cursor/rules/global-*.mdc`（见 `global-agent-manifest.mdc`） |
-| 全局 Skills（运行时 canonical） | `~/.agents/skills/` → Cursor / WorkBuddy symlink；dsh 原生读取 |
+| 全局 Skills（运行时 canonical） | `~/.agents/skills/` → Cursor / WorkBuddy symlink |
 | **Skill 生效范围** | `~/.agents/skills/` 当前 **69 个**（2026-11-01 精简，原 202 个已停用删除） |
 | Git 全量镜像 | `~/Documents/code/skill/global/` |
 | 场景路由 / 目录 | `~/Documents/code/skill/SKILL_ROUTER.md`、`SKILLS_INDEX.md` |
 | codeskill 权威源 | `~/Documents/code/skill/codeskill/`（含 `evolve-skills`） |
 | UI Skills（ibelick） | `~/Documents/code/skill/ui-skills/` → `ui-skills-root` 等；规则 `global-ui-skills.mdc` |
-| 全局规范入口（一份源两处落地） | `agents/agent-standards-skill.md` → `~/.agents/skills/global-agent-standards/SKILL.md`（WorkBuddy/Cursor 用户级 skill）+ `~/.dsh/AGENTS.md`（DeepSeek Harness 全局指令） |
+| 全局规范入口（一份源一处落地） | `agents/agent-standards-skill.md` → `~/.agents/skills/global-agent-standards/SKILL.md`（WorkBuddy/Cursor 用户级 skill） |
 | Agent 项目脚手架 | `global-agent-project-structure.mdc`（新建 Agent 编排项目时） |
 | 规则镜像（本仓库） | `global/cursor/` |
 | Slash 命令（本仓库） | `commands/*.md` → `~/.cursor/commands` |
@@ -27,7 +27,7 @@
 |----------|----------|
 | `global/cursor/*.mdc` | `cp global/cursor/*.mdc ~/.cursor/rules/`（Cursor 直接读这里） |
 | `commands/*.md` | `cp commands/*.md ~/.cursor/commands/` |
-| `agents/agent-standards-skill.md` | `cp agents/agent-standards-skill.md ~/.agents/skills/global-agent-standards/SKILL.md`；同一份内容再 `cp agents/agent-standards-skill.md ~/.dsh/AGENTS.md` |
+| `agents/agent-standards-skill.md` | `cp agents/agent-standards-skill.md ~/.agents/skills/global-agent-standards/SKILL.md` |
 | 新增 skill | `npx skills add <owner/repo> -g -y`（装进 `~/.agents/skills/`），再 `ln -sfn ~/.agents/skills/<name> ~/.cursor/skills/<name>` 与 `~/.workbuddy/skills/<name>` |
 | MCP | 手改 `~/.cursor/mcp.json` 与 `~/.workbuddy/mcp.json`，字段参考 `mcp/canonical.json`；细则 `mcp/README.md` |
 
@@ -64,7 +64,7 @@ ln -sfn ~/.agents/skills/<name> ~/.workbuddy/skills/<name>
 
 - codeskill 权威源：`~/Documents/code/skill/codeskill/`（含 `evolve-skills`）
 - ui-skills：`~/Documents/code/skill/ui-skills/skills/`
-- 运行时：`~/.agents/skills/` → Cursor / WorkBuddy symlink（dsh 原生读）
+- 运行时：`~/.agents/skills/` → Cursor / WorkBuddy symlink
 - Git 镜像：`~/Documents/code/skill/global/`
 - Meta skill：`evolve-skills`
 - 规则：`global-skills-evolution.mdc`

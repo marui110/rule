@@ -14,7 +14,7 @@ alwaysApply: true
 | 其余全局 skill | `~/.agents/skills/<name>/` |
 | Git 全量镜像（只读备份） | `~/Documents/code/skill/global/<name>/` |
 | 场景路由 / 目录 | `~/Documents/code/skill/SKILL_ROUTER.md`、`SKILLS_INDEX.md` |
-| Agent 入口模板 | `~/Documents/code/rule/agents/agent-standards-skill.md` → `~/.agents/skills/global-agent-standards/SKILL.md` + `~/.dsh/AGENTS.md` |
+| Agent 入口模板 | `~/Documents/code/rule/agents/agent-standards-skill.md` → `~/.agents/skills/global-agent-standards/SKILL.md` |
 | 规则（唯一可写） | `~/.cursor/rules/global-*.mdc` |
 
 `~/.agents/skills` 是 canonical，各 Agent 通过 symlink 读取，**不要**直接改 `~/.cursor/skills`、`~/.workbuddy/skills`。

@@ -9,7 +9,7 @@ alwaysApply: true
 
 **不适用**：普通应用仓库（Next.js / 纯库等）— 用现有 `global-nextjs-saas-*` 与项目本地规则。
 
-本机 agent：Cursor / WorkBuddy / DeepSeek Harness，三者都会读仓库根的 `AGENTS.md`（WorkBuddy 还读 `CODEBUDDY.md`），所以项目入口统一用 `AGENTS.md`。
+本机 agent：Cursor / WorkBuddy，两者都会读仓库根的 `AGENTS.md`（WorkBuddy 还读 `CODEBUDDY.md`），所以项目入口统一用 `AGENTS.md`。
 
 ## 标准树
 

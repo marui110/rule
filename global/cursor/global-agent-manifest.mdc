@@ -1,11 +1,11 @@
 ---
-description: 跨 Agent 全局规范入口 — Cursor / WorkBuddy / DeepSeek Harness 路径与优先级
+description: 跨 Agent 全局规范入口 — Cursor / WorkBuddy 路径与优先级
 alwaysApply: true
 ---
 
 # 跨 Agent 规范入口
 
-本机 agent（2026-11）：**Cursor** · **WorkBuddy** · **DeepSeek Harness**。Claude Code / Codex / VS Code Copilot / CC Switch / Trae 已移除（本机未安装）。
+本机 agent（2026-11）：**Cursor** · **WorkBuddy**。Claude Code / Codex / VS Code Copilot / CC Switch / Trae / DeepSeek Harness 已移除（本机未安装）。
 
 ## 规则路径（优先级：项目 > 全局）
 
@@ -13,9 +13,8 @@ alwaysApply: true
 |-------|----------|----------|
 | **Cursor** | `~/.cursor/rules/global-*.mdc` | `<repo>/.cursor/rules/*.mdc`、`<repo>/AGENTS.md` |
 | **WorkBuddy** | 用户级 skill `global-agent-standards`（`~/.workbuddy/skills/`） | `<repo>/AGENTS.md`、`<repo>/CODEBUDDY.md`、`<repo>/.codebuddy/CODEBUDDY.md` |
-| **DeepSeek Harness** | `~/.dsh/AGENTS.md` | `<repo>/AGENTS.md`、`<repo>/.dsh/AGENTS.md` |
 
-入口模板权威源：`~/Documents/code/rule/agents/agent-standards-skill.md`（一份源文件 → `~/.agents/skills/global-agent-standards/SKILL.md` + `~/.dsh/AGENTS.md`），由同步脚本部署。
+入口模板权威源：`~/Documents/code/rule/agents/agent-standards-skill.md`（一份源文件 → `~/.agents/skills/global-agent-standards/SKILL.md`），由同步脚本部署。
 
 ## Skill 路径
 
@@ -32,7 +31,6 @@ alwaysApply: true
 |-------|----------|
 | **Cursor** | `~/.cursor/skills/`（symlink → canonical） |
 | **WorkBuddy** | `~/.workbuddy/skills/`（symlink → canonical） |
-| **DeepSeek Harness** | 原生读 `~/.agents/skills`（rank 500），无需部署 |
 
 安装/同步：
 
@@ -89,7 +87,7 @@ ln -sfn ~/.agents/skills/<name> ~/.cursor/skills/<name>           # 新 skill �
 | 同步入口 | `python3 ~/Documents/code/rule/scripts/sync-global-mcp.py` |
 | 说明 | `~/Documents/code/rule/mcp/README.md` |
 
-部署目标：Cursor（`~/.cursor/mcp.json`）/ WorkBuddy（`~/.workbuddy/mcp.json`）；DeepSeek Harness 的 MCP 走它自己的设置页 / `cordis.patch.yml`，不自动写。新增服务器写进 `canonical.json` 后跑 `python3 scripts/sync-global-mcp.py`（密钥走 `secrets.local.json`）。已含 `chrome-devtools`（[ChromeDevTools/chrome-devtools-mcp](https://github.com/ChromeDevTools/chrome-devtools-mcp)）、`context-mode`（[mksglu/context-mode](https://github.com/mksglu/context-mode)）。
+部署目标：Cursor（`~/.cursor/mcp.json`）/ WorkBuddy（`~/.workbuddy/mcp.json`）。新增服务器写进 `canonical.json` 后跑 `python3 scripts/sync-global-mcp.py`（密钥走 `secrets.local.json`）。已含 `chrome-devtools`（[ChromeDevTools/chrome-devtools-mcp](https://github.com/ChromeDevTools/chrome-devtools-mcp)）、`context-mode`（[mksglu/context-mode](https://github.com/mksglu/context-mode)）。
 
 ## Context Mode（mksglu/context-mode）
 
@@ -155,7 +153,6 @@ ln -sfn ~/.agents/skills/<name> ~/.cursor/skills/<name>           # 新 skill �
 ~/Documents/code/agent_KB/scripts/install-cursor-auto-hook.sh
 
 # 规范入口落地（手动）
-cp ~/Documents/code/rule/agents/agent-standards-skill.md ~/.dsh/AGENTS.md
 ```
 
 ## 会话启动

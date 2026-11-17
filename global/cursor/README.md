@@ -29,7 +29,7 @@
 | 类型 | 路径 |
 |------|------|
 | **codeskill 权威源** | `~/Documents/code/skill/codeskill/`（含 `evolve-skills` 及 SaaS 沉淀 skill） |
-| **运行时 canonical** | `~/.agents/skills/` → Cursor / WorkBuddy symlink（dsh 原生读取） |
+| **运行时 canonical** | `~/.agents/skills/` → Cursor / WorkBuddy symlink |
 
 | Skill | 用途 |
 |-------|------|
@@ -51,7 +51,6 @@ ln -sfn ~/.agents/skills/<name> ~/.cursor/skills/<name>
 |-------|------|--------|
 | Cursor | `~/.cursor/rules/global-*.mdc` | `~/.cursor/skills/` |
 | WorkBuddy | 用户级 skill `global-agent-standards` + 项目 `AGENTS.md` | `~/.workbuddy/skills/` |
-| DeepSeek Harness | `~/.dsh/AGENTS.md` + 项目 `AGENTS.md` | `~/.agents/skills/`（原生） |
 
 MCP 同步：`python3 ~/Documents/code/rule/scripts/sync-global-mcp.py --import`（详见 `~/Documents/code/rule/mcp/README.md`）。
 

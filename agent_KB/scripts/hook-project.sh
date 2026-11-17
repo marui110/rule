@@ -21,7 +21,7 @@ Usage: hook-project.sh <project_dir> [--name <repo-name>] [--dry-run]
 
 Creates / updates:
   <project>/.cursor/rules/agent_KB-pointer.mdc
-  <project>/AGENTS.md          (append KB section if missing; Cursor/WorkBuddy/dsh 都读它)
+  <project>/AGENTS.md          (append KB section if missing; Cursor/WorkBuddy 都读它)
   agent_KB/projects/<name>.md  (from template if missing)
   agent_KB/_meta/index.md      (append project row if missing)
   agent_KB/00-首页.md           (append project wikilink if missing)

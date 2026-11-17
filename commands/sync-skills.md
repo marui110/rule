@@ -1,6 +1,6 @@
 # Sync Global Skills
 
-把上游 skill 落到 `~/.agents/skills/`（canonical），再链接给 Cursor / WorkBuddy（dsh 原生读取）。
+把上游 skill 落到 `~/.agents/skills/`（canonical），再链接给 Cursor / WorkBuddy。
 
 > 2026-11-01 起 `sync-global-*.sh`、`daily-sync*.sh`、LaunchAgent 定时任务全部删除，以下是纯手动流程。
 
@@ -26,4 +26,3 @@ done
 
 - `~/.agents/skills/` 里 `SKILL.md` 齐全、无悬空 symlink
 - Cursor / WorkBuddy 的 skill 数量与 canonical 一致
-- `~/.dsh/AGENTS.md` 若改过规范内容，需手动 `cp` 一次

@@ -13,13 +13,12 @@
 
 ## 部署目标
 
-本机 agent：**Cursor** · **WorkBuddy** · **DeepSeek Harness**。
+本机 agent：**Cursor** · **WorkBuddy**。
 
 | Agent | 路径 | 格式说明 |
 |-------|------|----------|
 | Cursor | `~/.cursor/mcp.json` | `{ "url" }` 或 `{ "command", "args" }` |
 | WorkBuddy | `~/.workbuddy/mcp.json` | `{ "mcpServers": { "type": "http\|stdio", ... } }`（合并写入，保留设置页里自己加的项） |
-| DeepSeek Harness | 不自动写入 | MCP 由 app 设置页 / `~/.dsh/profiles/desktop/cordis.patch.yml` 的 `dsh-mcp-client` 条目管理 |
 
 ## 用法
 
@@ -70,8 +69,7 @@ python3 ~/Documents/code/rule/scripts/sync-global-mcp.py
 ## 注意
 
 - WorkBuddy 的 MCP 存在 `~/.workbuddy/mcp.json`，同步时按 server 名合并，不会覆盖你手动加的项
-- WorkBuddy / DeepSeek Harness 里 OAuth 类 MCP（如 Vercel）需在各自 app 内单独登录一次
-- DeepSeek Harness 的 MCP 走它自己的配置层（设置页 / `cordis.patch.yml`），本脚本不代写，避免与 app 的 patch 机制打架
+- WorkBuddy 里 OAuth 类 MCP（如 Vercel）需在 app 内单独登录一次
 - `~/.cursor/mcp.json` 若被 root 占用（历史上 sudo 写过）会写入失败；先 `sudo chown rui:staff ~/.cursor/mcp.json`
 - 本地密钥（如 `FIRECRAWL_API_KEY`）**不放** `mcp/canonical.json`，放 `mcp/secrets.local.json`。同步时自动注入对应 server 的 `env`
 - `chrome-devtools` 默认带 `--no-usage-statistics`；需要完整浏览器调试时确保本机已装 Chrome

@@ -3,9 +3,9 @@
 
 落地位置：
   - Cursor      ~/Library/Application Support/Cursor/User/settings.json（终端 PATH + python/node）
-  - 登录 shell  ~/.zprofile（GUI 应用 Cursor / WorkBuddy / DeepSeek Harness 从登录 shell 继承 PATH）
+  - 登录 shell  ~/.zprofile（GUI 应用 Cursor / WorkBuddy 从登录 shell 继承 PATH）
 
-WorkBuddy 与 DeepSeek Harness 没有可脚本化的 toolchain 配置文件，
+WorkBuddy 没有可脚本化的 toolchain 配置文件，
 统一依赖登录 shell 的 PATH（GUI 从 launchd 继承，重启应用后生效）。
 """
 
@@ -106,7 +106,7 @@ def deploy_zprofile(canonical: dict[str, Any]) -> None:
     text = text.rstrip()
     text = f"{text}\n\n{block}\n" if text else f"{block}\n"
     ZPROFILE.write_text(text, encoding="utf-8")
-    print(f"deploy: login shell -> {ZPROFILE} (WorkBuddy / DeepSeek Harness 继承此 PATH)")
+    print(f"deploy: login shell -> {ZPROFILE} (WorkBuddy 继承此 PATH)")
 
 
 def verify(canonical: dict[str, Any]) -> None:

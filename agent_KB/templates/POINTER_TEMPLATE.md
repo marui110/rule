@@ -14,7 +14,7 @@
 
 ## 手动片段（脚本不可用时）
 
-将以下片段写入业务项目的 `AGENTS.md`（Cursor / WorkBuddy / DeepSeek Harness 都读它）或 `.cursor/rules/agent_KB-pointer.mdc`：
+将以下片段写入业务项目的 `AGENTS.md`（Cursor / WorkBuddy 都读它）或 `.cursor/rules/agent_KB-pointer.mdc`：
 
 ```markdown
 ## 个人知识库（agent_KB）

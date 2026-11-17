@@ -3,9 +3,9 @@ name: global-agent-standards
 description: 全局工程规范入口（Cursor global-*.mdc 的镜像）。改代码、改 UI、提交、新建项目、跨 Agent 同步前读本 skill 取规则路径与工作流；纯问答/闲聊不要加载。
 ---
 
-# 全局 Agent 规范（WorkBuddy / Cursor / DeepSeek Harness 共用）
+# 全局 Agent 规范（WorkBuddy / Cursor 共用）
 
-本机 agent 清单：**Cursor** · **WorkBuddy** · **DeepSeek Harness**（Claude Code / Codex / VS Code Copilot 已不在本机使用）。
+本机 agent 清单：**Cursor** · **WorkBuddy**（Claude Code / Codex / VS Code Copilot 已不在本机使用）。
 
 ## 规则路径（优先级：项目 > 全局）
 
@@ -15,7 +15,6 @@ description: 全局工程规范入口（Cursor global-*.mdc 的镜像）。改�
 | 规则 Git 镜像 | `~/Documents/code/rule/global/cursor/` |
 | Cursor 项目规则 | `<repo>/.cursor/rules/*.mdc` |
 | 任意 agent 项目入口 | `<repo>/AGENTS.md`（WorkBuddy 也读 `CODEBUDDY.md`） |
-| DeepSeek Harness 全局指令 | `~/.dsh/AGENTS.md`（本文件） |
 
 ## Skills 路径
 
@@ -26,7 +25,6 @@ description: 全局工程规范入口（Cursor global-*.mdc 的镜像）。改�
 | ui-skills 权威源 | `~/Documents/code/skill/ui-skills/skills/<name>/` |
 | Cursor | `~/.cursor/skills/`（symlink） |
 | WorkBuddy | `~/.workbuddy/skills/`（symlink） |
-| DeepSeek Harness | 原生读 `~/.agents/skills`（rank 500），无需部署 |
 | Git 全量镜像 | `~/Documents/code/skill/global/<name>/` |
 | 场景路由 / 全量目录 | `~/Documents/code/skill/SKILL_ROUTER.md`、`SKILLS_INDEX.md` |
 
@@ -70,7 +68,6 @@ description: 全局工程规范入口（Cursor global-*.mdc 的镜像）。改�
 |------|------|
 | Cursor 规则 | `cp ~/Documents/code/rule/global/cursor/*.mdc ~/.cursor/rules/` |
 | Cursor 命令 | `cp ~/Documents/code/rule/commands/*.md ~/.cursor/commands/` |
-| dsh 全局指令 | `cp ~/Documents/code/rule/agents/agent-standards-skill.md ~/.dsh/AGENTS.md` |
 | WorkBuddy/Cursor 用户级 skill | `cp ~/Documents/code/rule/agents/agent-standards-skill.md ~/.agents/skills/global-agent-standards/SKILL.md` |
 | MCP | `python3 ~/Documents/code/rule/scripts/sync-global-mcp.py` |
 | 运行时 | `python3 ~/Documents/code/rule/scripts/sync-global-env.py` |
