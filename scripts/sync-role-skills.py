@@ -1,30 +1,26 @@
 #!/usr/bin/env python3
 """按角色精选子集，把 skill 仓链到 ~/.agents/skills，并桥接到 Cursor / WorkBuddy。
 
-默认 dry-run。不会把 skill/global 全量 203 装进运行时。
+默认 dry-run。不会把 skill/global 全量装进运行时。
 
 用法：
-  python3 sync-role-skills.py                         # 预览：shared + 全部角色 + collab
-  python3 sync-role-skills.py --roles shared,dev,test # 预览指定包
-  python3 sync-role-skills.py --apply                 # 真正写 symlink
-  python3 sync-role-skills.py --apply --roles shared,product,design,dev,test,ops,presales,collab
+  python3 sync-role-skills.py
+  python3 sync-role-skills.py --roles shared,dev,test
+  python3 sync-role-skills.py --apply
 """
 
 from __future__ import annotations
 
 import argparse
+import json
 import os
+import shutil
 from pathlib import Path
-
-try:
-    import yaml
-except ImportError:
-    yaml = None
 
 HOME = Path.home()
 SKILL_ROOT = Path(os.environ.get("SKILL_ROOT", "/Users/rui/Documents/我的代码/skill"))
 RULE_ROOT = Path(os.environ.get("RULE_ROOT", "/Users/rui/Documents/我的代码/rule"))
-MANIFEST = SKILL_ROOT / "roles" / "ROLE_SKILL_SETS.yaml"
+MANIFEST = SKILL_ROOT / "roles" / "ROLE_SKILL_SETS.json"
 CANONICAL = HOME / ".agents" / "skills"
 CURSOR_SKILLS = HOME / ".cursor" / "skills"
 WORKBUDDY_SKILLS = HOME / ".workbuddy" / "skills"
@@ -42,113 +38,20 @@ ROLE_AGENT_FILES = (
 
 
 def load_manifest() -> dict:
-    text = MANIFEST.read_text(encoding="utf-8")
-    if yaml is not None:
-        return yaml.safe_load(text)
-    # 无 PyYAML 时的极简解析（仅本清单结构）
-    return _parse_simple_yaml(text)
-
-
-def _parse_simple_yaml(text: str) -> dict:
-    """足够解析本仓库 ROLE_SKILL_SETS.yaml；复杂 YAML 请装 PyYAML。"""
-    data: dict = {"shared": [], "collab": [], "roles": {}}
-    section = None  # shared|collab|role:<name>
-    current_role = None
-    for raw in text.splitlines():
-        line = raw.split("#", 1)[0].rstrip()
-        if not line.strip():
-            continue
-        if line.startswith("shared:"):
-            section = "shared"
-            continue
-        if line.startswith("collab:"):
-            section = "collab"
-            continue
-        if line.startswith("roles:"):
-            section = "roles"
-            continue
-        if section == "roles" and raw.startswith("  ") and not raw.startswith("    ") and line.strip().endswith(":"):
-            current_role = line.strip().rstrip(":")
-            data["roles"][current_role] = {"skills": [], "title": "", "description": ""}
-            continue
-        if current_role and "title:" in line:
-            data["roles"][current_role]["title"] = line.split("title:", 1)[1].strip().strip('"')
-            continue
-        if current_role and "description:" in line:
-            data["roles"][current_role]["description"] = line.split("description:", 1)[1].strip().strip('"')
-            continue
-        if line.strip().startswith("- "):
-            name = line.strip()[2:].strip()
-            if section == "shared":
-                data["shared"].append(name)
-            elif section == "collab":
-                data["collab"].append(name)
-            elif current_role and "skills" in (section or "skills"):
-                # under roles.<name>.skills
-                if raw.startswith("      - ") or (current_role and "skills:" in "".join([])):
-                    data["roles"][current_role]["skills"].append(name)
-            continue
-        if current_role and line.strip() == "skills:":
-            section = "skills"
-            continue
-    # second pass for skills under roles — fix simple parser
-    data = {"shared": [], "collab": [], "roles": {}}
-    mode = None
-    role = None
-    in_skills = False
-    for raw in text.splitlines():
-        if raw.strip().startswith("#") or not raw.strip():
-            continue
-        if raw.startswith("shared:"):
-            mode, role, in_skills = "shared", None, True
-            continue
-        if raw.startswith("collab:"):
-            mode, role, in_skills = "collab", None, True
-            continue
-        if raw.startswith("roles:"):
-            mode, role, in_skills = "roles", None, False
-            continue
-        if mode == "roles" and raw.startswith("  ") and not raw.startswith("    ") and raw.rstrip().endswith(":"):
-            role = raw.strip().rstrip(":")
-            data["roles"][role] = {"skills": [], "title": "", "description": ""}
-            in_skills = False
-            continue
-        if role and raw.strip().startswith("title:"):
-            data["roles"][role]["title"] = raw.split(":", 1)[1].strip()
-            continue
-        if role and raw.strip().startswith("description:"):
-            data["roles"][role]["description"] = raw.split(":", 1)[1].strip()
-            continue
-        if role and raw.strip() == "skills:":
-            in_skills = True
-            continue
-        if raw.strip().startswith("- "):
-            name = raw.strip()[2:].strip()
-            if mode == "shared":
-                data["shared"].append(name)
-            elif mode == "collab":
-                data["collab"].append(name)
-            elif mode == "roles" and role and in_skills and raw.startswith("      "):
-                data["roles"][role]["skills"].append(name)
-    return data
+    return json.loads(MANIFEST.read_text(encoding="utf-8"))
 
 
 def resolve_skill(name: str) -> Path | None:
-    candidates = [
+    if name == "global-agent-standards":
+        src_md = RULE_ROOT / "agents" / "agent-standards-skill.md"
+        return src_md if src_md.is_file() else None
+    for base in (
         SKILL_ROOT / "codeskill" / name,
         SKILL_ROOT / "ui-skills" / "skills" / name,
         SKILL_ROOT / "global" / name,
-        RULE_ROOT / "agents" / "global-agent-standards-src",  # placeholder unused
-    ]
-    if name == "global-agent-standards":
-        # 权威源是 rule/agents/agent-standards-skill.md → 运行时目录需含 SKILL.md
-        src_md = RULE_ROOT / "agents" / "agent-standards-skill.md"
-        if src_md.is_file():
-            return src_md  # special: file not dir
-    for c in candidates:
-        if (c / "SKILL.md").is_file():
-            return c
-    # 已在 canonical 的实目录（如本机 dingtalk）也可接受
+    ):
+        if (base / "SKILL.md").is_file():
+            return base
     existing = CANONICAL / name
     if (existing / "SKILL.md").is_file():
         return existing
@@ -156,11 +59,9 @@ def resolve_skill(name: str) -> Path | None:
 
 
 def ensure_link(target: Path, link: Path, apply: bool) -> str:
-    """创建 symlink link -> target。返回动作标签。"""
+    want = str(target)
     if link.is_symlink():
-        cur = link.resolve()
-        want = target.resolve() if target.exists() else target
-        if cur == want or str(link.readlink()) == str(target):
+        if str(link.readlink()) == want:
             return "ok"
         action = "relink"
     elif link.exists():
@@ -169,11 +70,10 @@ def ensure_link(target: Path, link: Path, apply: bool) -> str:
         action = "link"
     if apply:
         link.parent.mkdir(parents=True, exist_ok=True)
-        if link.is_symlink() or link.exists():
-            if link.is_symlink():
-                link.unlink()
-            else:
-                return "keep-existing"
+        if link.is_symlink():
+            link.unlink()
+        elif link.exists():
+            return "keep-existing"
         link.symlink_to(target)
     return action
 
@@ -184,11 +84,11 @@ def install_global_agent_standards(apply: bool) -> str:
     dest = dest_dir / "SKILL.md"
     if not src.is_file():
         return "missing-src"
-    if dest.is_file() and dest.read_text(encoding="utf-8") == src.read_text(encoding="utf-8"):
+    if dest.is_file() and dest.read_bytes() == src.read_bytes():
         return "ok"
     if apply:
         dest_dir.mkdir(parents=True, exist_ok=True)
-        dest.write_text(src.read_text(encoding="utf-8"), encoding="utf-8")
+        shutil.copy2(src, dest)
         return "wrote"
     return "would-write"
 
@@ -205,9 +105,8 @@ def collect_names(manifest: dict, roles: list[str]) -> list[str]:
             continue
         entry = role_map.get(r) or {}
         names.extend(entry.get("skills") or [])
-    # 去重保序
-    seen = set()
-    out = []
+    seen: set[str] = set()
+    out: list[str] = []
     for n in names:
         if n not in seen:
             seen.add(n)
@@ -216,8 +115,9 @@ def collect_names(manifest: dict, roles: list[str]) -> list[str]:
 
 
 def sync_agents(apply: bool) -> list[str]:
-    logs = []
-    CURSOR_AGENTS.mkdir(parents=True, exist_ok=True)
+    logs: list[str] = []
+    if apply:
+        CURSOR_AGENTS.mkdir(parents=True, exist_ok=True)
     for name in ROLE_AGENT_FILES:
         src = RULE_AGENTS / name
         dst = CURSOR_AGENTS / name
@@ -225,11 +125,22 @@ def sync_agents(apply: bool) -> list[str]:
             logs.append(f"agent missing: {src}")
             continue
         if apply:
-            dst.write_text(src.read_text(encoding="utf-8"), encoding="utf-8")
+            shutil.copy2(src, dst)
             logs.append(f"agent wrote: {dst}")
         else:
             logs.append(f"agent would-write: {dst}")
     return logs
+
+
+def bridge_skill(canon: Path, name: str, apply: bool) -> int:
+    bridged = 0
+    for bridge_root in (CURSOR_SKILLS, WORKBUDDY_SKILLS):
+        if bridge_root == WORKBUDDY_SKILLS and not bridge_root.parent.exists():
+            continue
+        b = ensure_link(canon, bridge_root / name, apply)
+        if b in ("link", "relink"):
+            bridged += 1
+    return bridged
 
 
 def main() -> int:
@@ -237,7 +148,7 @@ def main() -> int:
     parser.add_argument(
         "--roles",
         default="shared,product,design,dev,test,ops,presales,collab",
-        help="逗号分隔：shared,collab,product,design,dev,test,ops,presales",
+        help="逗号分隔包名",
     )
     parser.add_argument("--apply", action="store_true", help="真正写 symlink / 复制 agent")
     parser.add_argument("--skip-agents", action="store_true", help="不部署 ~/.cursor/agents")
@@ -257,13 +168,13 @@ def main() -> int:
     print(f"mode: {'APPLY' if args.apply else 'DRY-RUN'}")
     print()
 
-    missing = []
+    missing: list[str] = []
     actions = {"link": 0, "relink": 0, "ok": 0, "keep-existing": 0, "bridge": 0}
 
-    # special: global-agent-standards
     if "global-agent-standards" in names:
         st = install_global_agent_standards(args.apply)
         print(f"global-agent-standards: {st}")
+        bridge_skill(CANONICAL / "global-agent-standards", "global-agent-standards", args.apply)
         names = [n for n in names if n != "global-agent-standards"]
 
     for name in names:
@@ -272,20 +183,15 @@ def main() -> int:
             missing.append(name)
             print(f"MISS  {name}")
             continue
-        # collab 已在 canonical 实目录 → 只桥接
         canon = CANONICAL / name
-        if src == canon or src.resolve() == canon.resolve():
+        if src.resolve() == canon.resolve() if src.exists() and canon.exists() else src == canon:
+            act = "keep-existing"
+        elif src == canon:
             act = "keep-existing"
         else:
             act = ensure_link(src, canon, args.apply)
         actions[act] = actions.get(act, 0) + 1
-
-        for bridge in (CURSOR_SKILLS, WORKBUDDY_SKILLS):
-            if not bridge.parent.exists() and bridge == WORKBUDDY_SKILLS:
-                continue
-            b = ensure_link(canon, bridge / name, args.apply)
-            if b in ("link", "relink"):
-                actions["bridge"] += 1
+        actions["bridge"] += bridge_skill(canon, name, args.apply)
         print(f"{act:14} {name} <- {src}")
 
     print()

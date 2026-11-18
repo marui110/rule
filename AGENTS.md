@@ -6,7 +6,7 @@
 |------|------|
 | 全局（跨项目） | `~/.cursor/rules/global-*.mdc`（见 `global-agent-manifest.mdc`） |
 | 全局 Skills（运行时 canonical） | `~/.agents/skills/` → Cursor / WorkBuddy symlink |
-| **Skill 生效范围** | `~/.agents/skills/` 当前 **69 个**（2026-11-01 精简，原 202 个已停用删除） |
+| **Skill 生效范围** | `~/.agents/skills/` 按角色精选（见 `skill/roles/`）；全量镜像仍在 `skill/global/`（~203）。同步：`python3 scripts/sync-role-skills.py --apply` |
 | Git 全量镜像 | `~/Documents/我的代码/skill/global/` |
 | 场景路由 / 目录 | `~/Documents/我的代码/skill/SKILL_ROUTER.md`、`SKILLS_INDEX.md` |
 | codeskill 权威源 | `~/Documents/我的代码/skill/codeskill/`（含 `evolve-skills`） |
