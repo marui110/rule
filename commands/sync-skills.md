@@ -1,28 +1,33 @@
 # Sync Global Skills
 
-把上游 skill 落到 `~/.agents/skills/`（canonical），再链接给 Cursor / WorkBuddy。
+把**精选** skill 落到 `~/.agents/skills/`（canonical），再桥接 Cursor / WorkBuddy，并部署角色 Subagent。
 
-> 2026-11-01 起 `sync-global-*.sh`、`daily-sync*.sh`、LaunchAgent 定时任务全部删除，以下是纯手动流程。
+> 禁止把 `skill/global/` 全量 203 装进运行时（目录税）。角色清单见 `skill/roles/ROLE_SKILL_SETS.json`。
+> 路径以 `/Users/rui/Documents/我的代码/` 为准（旧 `~/Documents/code/` 已不存在）。
 
-## 步骤
+## 推荐：按角色同步（默认）
 
 ```bash
-# 1. 更新上游（ibelick/ui-skills 等）
+# 预览
+python3 /Users/rui/Documents/我的代码/rule/scripts/sync-role-skills.py
+
+# 写入：shared + 六角色 + collab(钉钉) → ~/.agents/skills + ~/.cursor/skills + ~/.cursor/agents
+python3 /Users/rui/Documents/我的代码/rule/scripts/sync-role-skills.py --apply
+
+# 只要共享 + 开发 + 测试
+python3 /Users/rui/Documents/我的代码/rule/scripts/sync-role-skills.py --apply --roles shared,dev,test
+```
+
+## 可选：上游更新后再跑角色同步
+
+```bash
 npx skills add ibelick/ui-skills -g -y
 npx skills update -g
-
-# 2. codeskill 权威源 → canonical
-cp -R ~/Documents/我的代码/skill/codeskill/* ~/.agents/skills/
-
-# 3. 给 Cursor / WorkBuddy 补链接
-for d in ~/.agents/skills/*/; do
-  n=$(basename "$d")
-  ln -sfn "$HOME/.agents/skills/$n" "$HOME/.cursor/skills/$n"
-  ln -sfn "$HOME/.agents/skills/$n" "$HOME/.workbuddy/skills/$n"
-done
+python3 /Users/rui/Documents/我的代码/rule/scripts/sync-role-skills.py --apply
 ```
 
 ## 完成后确认
 
-- `~/.agents/skills/` 里 `SKILL.md` 齐全、无悬空 symlink
-- Cursor / WorkBuddy 的 skill 数量与 canonical 一致
+- `~/.agents/skills/` 数量约等于角色并集（远小于 203），无悬空 symlink
+- `~/.cursor/skills/` 与 canonical 一致
+- `~/.cursor/agents/` 有 product / design / dev / test / ops / presales

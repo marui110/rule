@@ -62,9 +62,7 @@ rsync -a ~/Documents/我的代码/agent_KB/scripts/ ~/Documents/我的代码/rul
 | Agent | 如何拿到本规则 |
 |-------|----------------|
 | Cursor | `global-agent-manifest.mdc` + 用户 hook + 项目 `AGENTS.md` |
-| Claude Code | `~/.claude/CLAUDE.md` → `@agent_KB/AGENTS.md` |
-| Codex | `~/.codex/AGENTS.md` → `@agent_KB/AGENTS.md` |
-| VSCode Copilot | `~/.vscode/copilot-instructions.md` + symlink `agent_KB` |
+| WorkBuddy | 用户级 `MEMORY.md` 硬规则 + `~/.workbuddy/skills/agent-kb` skill |
 | 任意 Agent | 协议以 `agent_KB/AGENTS.md` 为准（Query 回写、Lint、新项目强制 hook） |
 
 卸载 Cursor 自动挂接：
