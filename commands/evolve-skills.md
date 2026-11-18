@@ -4,8 +4,8 @@
 
 ## 步骤
 
-1. 读取 `~/Documents/code/skill/codeskill/evolve-skills/SKILL.md` 并严格遵循
-2. codeskill 改 `~/Documents/code/skill/codeskill/`；其余改 `~/.agents/skills/`
+1. 读取 `~/Documents/我的代码/skill/codeskill/evolve-skills/SKILL.md` 并严格遵循
+2. codeskill 改 `~/Documents/我的代码/skill/codeskill/`；其余改 `~/.agents/skills/`
 3. 手动落地（无同步脚本）：
 
 ```bash

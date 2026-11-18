@@ -12,7 +12,7 @@ npx skills add ibelick/ui-skills -g -y
 npx skills update -g
 
 # 2. codeskill 权威源 → canonical
-cp -R ~/Documents/code/skill/codeskill/* ~/.agents/skills/
+cp -R ~/Documents/我的代码/skill/codeskill/* ~/.agents/skills/
 
 # 3. 给 Cursor / WorkBuddy 补链接
 for d in ~/.agents/skills/*/; do

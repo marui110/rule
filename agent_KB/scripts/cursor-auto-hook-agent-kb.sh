@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Cursor user hook: 打开 ~/Documents/code 下未挂接仓库时，自动创建 AGENTS.md 并挂接 agent_KB。
+# Cursor user hook: 打开 ~/Documents/我的代码 下未挂接仓库时，自动创建 AGENTS.md 并挂接 agent_KB。
 # 事件: workspaceOpen / sessionStart
 # 依赖: python3（解析 stdin JSON）、agent_KB/scripts/hook-project.sh
 #
@@ -7,9 +7,10 @@
 
 set -euo pipefail
 
-AGENT_KB="${AGENT_KB:-$HOME/Documents/code/agent_KB}"
+AGENT_KB="${AGENT_KB:-$HOME/Documents/我的代码/agent_KB}"
 HOOK_SCRIPT="$AGENT_KB/scripts/hook-project.sh"
-CODE_ROOT="$HOME/Documents/code"
+CODE_ROOT="$HOME/Documents/我的代码"
+CODE_ROOT_LEGACY="$HOME/Documents/code"
 LOG_DIR="${TMPDIR:-/tmp}/cursor-agent-kb-hooks"
 mkdir -p "$LOG_DIR" 2>/dev/null || true
 LOG_FILE="$LOG_DIR/auto-hook.log"
@@ -24,6 +25,11 @@ emit_session_ctx() {
   python3 -c 'import json,sys; print(json.dumps({"additional_context": sys.argv[1]}, ensure_ascii=False))' "$msg"
 }
 
+kb_session_reminder() {
+  # 每会话提醒：实质提问先 kb-retrieve；结题按五问沉淀
+  printf '%s' "【agent_KB】实质提问先跑：python3 \"$AGENT_KB/scripts/kb-retrieve.py\" \"<核心词>\" --top 4。命中须引页路径；未命中须声明「知识库无相关沉淀」。结题：口径敲定写 inbox（含 sessions:），或 kb-session-audit --dump/--dismiss。规格见 docs/specs/2026-11-06-kb-four-loops.md。"
+}
+
 emit_workspace_ok() {
   # workspaceOpen: 仅 pluginPaths 有意义；空对象即可
   printf '%s\n' '{}'
@@ -32,13 +38,13 @@ emit_workspace_ok() {
 needs_hook() {
   local dir="$1"
   [ -d "$dir" ] || return 1
-  # 仅 code 下业务仓；排除知识库与纯镜像目录
+  # 仅「我的代码」或旧 code 根下业务仓；排除知识库与纯镜像目录
   case "$dir" in
-    "$AGENT_KB"|"$CODE_ROOT/agent_KB") return 1 ;;
-    "$CODE_ROOT/skill"|"$CODE_ROOT/skill"/*) return 1 ;;
+    "$AGENT_KB"|"$CODE_ROOT/agent_KB"|"$CODE_ROOT_LEGACY/agent_KB") return 1 ;;
+    "$CODE_ROOT/skill"|"$CODE_ROOT/skill"/*|"$CODE_ROOT_LEGACY/skill"|"$CODE_ROOT_LEGACY/skill"/*) return 1 ;;
   esac
   case "$dir" in
-    "$CODE_ROOT"/*) ;;
+    "$CODE_ROOT"/*|"$CODE_ROOT_LEGACY"/*) ;;
     *) return 1 ;;
   esac
   # 跳过非项目噪音（无 .git 且无常见清单）
@@ -123,10 +129,11 @@ fi
 
 case "$EVENT" in
   sessionStart)
+    REM="$(kb_session_reminder)"
     if [ -n "$CTX" ]; then
-      emit_session_ctx "$CTX"
+      emit_session_ctx "${CTX} ${REM}"
     else
-      printf '%s\n' '{}'
+      emit_session_ctx "$REM"
     fi
     ;;
   workspaceOpen|*)

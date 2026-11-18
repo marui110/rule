@@ -72,4 +72,4 @@ my-agent-project/
 
 - 本机全局 skills / rules 走 `global-agent-manifest` / `global-skills-evolution`。
 - 项目内 `skills/`、`agents/`、`memory/` 是**仓库本地**编排层；不替代 `~/.agents/skills`。
-- 全局标准改动落地：`cp ~/Documents/code/rule/global/cursor/*.mdc ~/.cursor/rules/`（同步脚本已删除）
+- 全局标准改动落地：`cp ~/Documents/我的代码/rule/global/cursor/*.mdc ~/.cursor/rules/`（同步脚本已删除）

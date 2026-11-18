@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 # hook-project.sh — 将业务仓库挂接到 agent_KB
 # 用法:
-#   ~/Documents/code/agent_KB/scripts/hook-project.sh <project_dir> [--name <repo-name>] [--dry-run]
-#   ~/Documents/code/agent_KB/scripts/hook-project.sh .   # 在项目根执行
+#   ~/Documents/我的代码/agent_KB/scripts/hook-project.sh <project_dir> [--name <repo-name>] [--dry-run]
+#   ~/Documents/我的代码/agent_KB/scripts/hook-project.sh .   # 在项目根执行
 #
 # 幂等：已存在的 pointer / 项目页 / AGENTS 段落不会覆盖正文，仅补缺。
 # 兼容 macOS 默认 bash 3.2（不用 mapfile / ${var,,} / |&）。
 
 set -euo pipefail
 
-AGENT_KB="${AGENT_KB:-$HOME/Documents/code/agent_KB}"
+AGENT_KB="${AGENT_KB:-$HOME/Documents/我的代码/agent_KB}"
 TODAY="$(date +%Y-%m-%d)"
 DRY_RUN=0
 PROJECT_DIR=""
@@ -21,7 +21,7 @@ Usage: hook-project.sh <project_dir> [--name <repo-name>] [--dry-run]
 
 Creates / updates:
   <project>/.cursor/rules/agent_KB-pointer.mdc
-  <project>/AGENTS.md          (append KB section if missing; Cursor/WorkBuddy 都读它)
+  <project>/AGENTS.md          (append KB section if missing; Cursor/WorkBuddy/dsh 都读它)
   agent_KB/projects/<name>.md  (from template if missing)
   agent_KB/_meta/index.md      (append project row if missing)
   agent_KB/00-首页.md           (append project wikilink if missing)
@@ -124,9 +124,9 @@ KB_SECTION=$(cat <<EOF
 
 ## 个人知识库（agent_KB）
 
-- 根目录：\`/Users/rui/Documents/code/agent_KB\`
-- 协议：\`/Users/rui/Documents/code/agent_KB/AGENTS.md\`
-- 本项目页：\`/Users/rui/Documents/code/agent_KB/projects/${REPO_NAME}.md\`
+- 根目录：\`/Users/rui/Documents/我的代码/agent_KB\`
+- 协议：\`/Users/rui/Documents/我的代码/agent_KB/AGENTS.md\`
+- 本项目页：\`/Users/rui/Documents/我的代码/agent_KB/projects/${REPO_NAME}.md\`
 - 写入：默认可写 \`inbox/\`；通用 → memory 可同轮自动晋升；新建 playbook / profile / 项目级须确认
 EOF
 )
@@ -141,10 +141,10 @@ alwaysApply: true
 
 会话涉及可复用结论、偏好、跨项目决策时，遵循：
 
-\`/Users/rui/Documents/code/agent_KB/AGENTS.md\`
+\`/Users/rui/Documents/我的代码/agent_KB/AGENTS.md\`
 
-- 根目录：\`/Users/rui/Documents/code/agent_KB\`
-- 本项目页：\`/Users/rui/Documents/code/agent_KB/projects/${REPO_NAME}.md\`
+- 根目录：\`/Users/rui/Documents/我的代码/agent_KB\`
+- 本项目页：\`/Users/rui/Documents/我的代码/agent_KB/projects/${REPO_NAME}.md\`
 - 默认可写：\`inbox/\`；通用 → \`memory/\` 可同轮自动晋升
 - 新建 playbook / profile / 项目级须确认后再晋升
 - 开始任务可先读：\`profile/preferences.md\`、相关 \`playbooks/\`、本项目页

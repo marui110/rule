@@ -1,16 +1,16 @@
 # agent_KB 挂接工具备份（rule 仓）
 
-本目录是 `~/Documents/code/agent_KB` 挂接/自动创建 `AGENTS.md` 相关脚本与模板的 **Git 备份**，便于换机或手动安装。
+本目录是 `~/Documents/我的代码/agent_KB` 挂接/自动创建 `AGENTS.md` 相关脚本与模板的 **Git 备份**，便于换机或手动安装。
 
 ## 权威源 vs 备份
 
 | 角色 | 路径 |
 |------|------|
-| **运行时权威** | `~/Documents/code/agent_KB/scripts/`、`_templates/`、`AGENTS.md` |
-| **本仓备份** | `~/Documents/code/rule/agent_KB/`（手动 `rsync` 备份，同步脚本已删除） |
-| **协议** | `~/Documents/code/agent_KB/AGENTS.md`（各 Agent 入口均 `@` / 引用） |
+| **运行时权威** | `~/Documents/我的代码/agent_KB/scripts/`、`_templates/`、`AGENTS.md` |
+| **本仓备份** | `~/Documents/我的代码/rule/agent_KB/`（手动 `rsync` 备份，同步脚本已删除） |
+| **协议** | `~/Documents/我的代码/agent_KB/AGENTS.md`（各 Agent 入口均 `@` / 引用） |
 
-日常改脚本：先改 `~/Documents/code/agent_KB/`，再 `rsync -a` 回写本目录。
+日常改脚本：先改 `~/Documents/我的代码/agent_KB/`，再 `rsync -a` 回写本目录。
 
 ## 目录
 
@@ -32,29 +32,29 @@ agent_KB/
 
 ```bash
 # 1. 确保知识库存在
-#    ~/Documents/code/agent_KB
+#    ~/Documents/我的代码/agent_KB
 
 # 2. 从本备份恢复脚本（若 agent_KB 缺脚本）
-rsync -a ~/Documents/code/rule/agent_KB/scripts/ ~/Documents/code/agent_KB/scripts/
-rsync -a ~/Documents/code/rule/agent_KB/templates/project-agents.md \
-  ~/Documents/code/agent_KB/_templates/project-agents.md
-chmod +x ~/Documents/code/agent_KB/scripts/*.sh
+rsync -a ~/Documents/我的代码/rule/agent_KB/scripts/ ~/Documents/我的代码/agent_KB/scripts/
+rsync -a ~/Documents/我的代码/rule/agent_KB/templates/project-agents.md \
+  ~/Documents/我的代码/agent_KB/_templates/project-agents.md
+chmod +x ~/Documents/我的代码/agent_KB/scripts/*.sh
 
 # 3. 安装 Cursor 自动挂接
-~/Documents/code/agent_KB/scripts/install-cursor-auto-hook.sh
+~/Documents/我的代码/agent_KB/scripts/install-cursor-auto-hook.sh
 
 # 4. 回写本仓备份
-rsync -a ~/Documents/code/agent_KB/scripts/ ~/Documents/code/rule/agent_KB/scripts/
+rsync -a ~/Documents/我的代码/agent_KB/scripts/ ~/Documents/我的代码/rule/agent_KB/scripts/
 ```
 
-> 2026-11-01 起 `sync-global-agent-standards.sh` 已删除，规则/入口全部手动 `cp`（见 `~/Documents/code/rule/AGENTS.md`）。
+> 2026-11-01 起 `sync-global-agent-standards.sh` 已删除，规则/入口全部手动 `cp`（见 `~/Documents/我的代码/rule/AGENTS.md`）。
 
 ## 手动挂接单个项目
 
 ```bash
-~/Documents/code/agent_KB/scripts/hook-project.sh ~/Documents/code/<repo>
-~/Documents/code/agent_KB/scripts/hook-project.sh ~/Documents/code/<repo> --name <page-name>
-~/Documents/code/agent_KB/scripts/hook-project.sh ~/Documents/code/<repo> --dry-run
+~/Documents/我的代码/agent_KB/scripts/hook-project.sh ~/Documents/我的代码/<repo>
+~/Documents/我的代码/agent_KB/scripts/hook-project.sh ~/Documents/我的代码/<repo> --name <page-name>
+~/Documents/我的代码/agent_KB/scripts/hook-project.sh ~/Documents/我的代码/<repo> --dry-run
 ```
 
 ## 各智能体如何生效
@@ -70,5 +70,5 @@ rsync -a ~/Documents/code/agent_KB/scripts/ ~/Documents/code/rule/agent_KB/scrip
 卸载 Cursor 自动挂接：
 
 ```bash
-~/Documents/code/agent_KB/scripts/install-cursor-auto-hook.sh --uninstall
+~/Documents/我的代码/agent_KB/scripts/install-cursor-auto-hook.sh --uninstall
 ```

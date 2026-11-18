@@ -24,10 +24,10 @@
 
 ```bash
 # 从 Cursor 导入到 canonical，再部署到全部 Agent
-python3 ~/Documents/code/rule/scripts/sync-global-mcp.py --import
+python3 ~/Documents/我的代码/rule/scripts/sync-global-mcp.py --import
 
 # 仅按 mcp/canonical.json 部署（不改 canonical）
-python3 ~/Documents/code/rule/scripts/sync-global-mcp.py
+python3 ~/Documents/我的代码/rule/scripts/sync-global-mcp.py
 ```
 
 > 2026-11-01 起 `.sh` 包装脚本已删除，直接用 Python 入口。

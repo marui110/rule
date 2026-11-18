@@ -28,7 +28,7 @@
 
 | 类型 | 路径 |
 |------|------|
-| **codeskill 权威源** | `~/Documents/code/skill/codeskill/`（含 `evolve-skills` 及 SaaS 沉淀 skill） |
+| **codeskill 权威源** | `~/Documents/我的代码/skill/codeskill/`（含 `evolve-skills` 及 SaaS 沉淀 skill） |
 | **运行时 canonical** | `~/.agents/skills/` → Cursor / WorkBuddy symlink |
 
 | Skill | 用途 |
@@ -42,8 +42,8 @@
 同步至所有 Agent（2026-11-01 起手动，脚本已删除）：
 
 ```bash
-cp ~/Documents/code/rule/global/cursor/*.mdc ~/.cursor/rules/
-cp ~/Documents/code/rule/commands/*.md ~/.cursor/commands/
+cp ~/Documents/我的代码/rule/global/cursor/*.mdc ~/.cursor/rules/
+cp ~/Documents/我的代码/rule/commands/*.md ~/.cursor/commands/
 ln -sfn ~/.agents/skills/<name> ~/.cursor/skills/<name>
 ```
 
@@ -52,7 +52,7 @@ ln -sfn ~/.agents/skills/<name> ~/.cursor/skills/<name>
 | Cursor | `~/.cursor/rules/global-*.mdc` | `~/.cursor/skills/` |
 | WorkBuddy | 用户级 skill `global-agent-standards` + 项目 `AGENTS.md` | `~/.workbuddy/skills/` |
 
-MCP 同步：`python3 ~/Documents/code/rule/scripts/sync-global-mcp.py --import`（详见 `~/Documents/code/rule/mcp/README.md`）。
+MCP 同步：`python3 ~/Documents/我的代码/rule/scripts/sync-global-mcp.py --import`（详见 `~/Documents/我的代码/rule/mcp/README.md`）。
 
 所有 `sync-*.sh` / `daily-sync*.sh` 已于 2026-11-01 删除，规则与 skill 全部手动落地。
 
@@ -63,6 +63,6 @@ MCP 同步：`python3 ~/Documents/code/rule/scripts/sync-global-mcp.py --import`
 ```
 会话启动遵循 ~/.cursor/rules/global-agent-workflow.mdc 与 global-agent-manifest.mdc。
 进入项目后读 <repo>/AGENTS.md 与 .cursor/rules/；本地优先于全局。
-codeskill 改 ~/Documents/code/skill/codeskill/；其余全局 skill 改 ~/.agents/skills/；改完手动补 symlink。
+codeskill 改 ~/Documents/我的代码/skill/codeskill/；其余全局 skill 改 ~/.agents/skills/；改完手动补 symlink。
 SaaS 实现读 preview-first-sync、shadcn-app-components、framer-motion-patterns、nextjs-saas-feature-scaffold。
 ```

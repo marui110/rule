@@ -5,10 +5,10 @@ alwaysApply: true
 
 # UI Skills（ibelick/ui-skills）
 
-适用于 `~/Documents/code/` 下**所有项目**的 UI / 前端界面工作。
+适用于 `~/Documents/我的代码/` 下**所有项目**的 UI / 前端界面工作。
 
 源仓库：https://github.com/ibelick/ui-skills  
-本机备份：`~/Documents/code/skill/ui-skills/`  
+本机备份：`~/Documents/我的代码/skill/ui-skills/`  
 运行时 skill：`ui-skills-root`、`baseline-ui`、`improve-ui`、`create-design-md`、`fixing-accessibility`、`fixing-metadata`、`fixing-motion-performance`
 
 ## 自动启动（设计意图检测）
@@ -72,7 +72,7 @@ npx ui-skills get <slug>
 
 ## jakubkrehel/skills（L2 叠加）
 
-源：https://github.com/jakubkrehel/skills · 运行时：`~/.agents/skills/`（canonical）→ 各端 symlink · 镜像：`~/Documents/code/skill/global/`
+源：https://github.com/jakubkrehel/skills · 运行时：`~/.agents/skills/`（canonical）→ 各端 symlink · 镜像：`~/Documents/我的代码/skill/global/`
 
 先走上方 ui-skills 默认栈后，按意图叠加（同轮总 Read skill ≤3）：
 
@@ -96,4 +96,4 @@ npx skills add jakubkrehel/skills -g -y -a cursor
 ln -sfn ~/.agents/skills/<name> ~/.cursor/skills/<name>
 ```
 
-权威副本：`~/Documents/code/skill/ui-skills/skills/<name>` → `~/.agents/skills/`；jakubkrehel 直接装在 `~/.agents/skills`，一并镜像进 `global/`。
+权威副本：`~/Documents/我的代码/skill/ui-skills/skills/<name>` → `~/.agents/skills/`；jakubkrehel 直接装在 `~/.agents/skills`，一并镜像进 `global/`。

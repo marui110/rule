@@ -14,18 +14,18 @@ alwaysApply: true
 | **Cursor** | `~/.cursor/rules/global-*.mdc` | `<repo>/.cursor/rules/*.mdc`、`<repo>/AGENTS.md` |
 | **WorkBuddy** | 用户级 skill `global-agent-standards`（`~/.workbuddy/skills/`） | `<repo>/AGENTS.md`、`<repo>/CODEBUDDY.md`、`<repo>/.codebuddy/CODEBUDDY.md` |
 
-入口模板权威源：`~/Documents/code/rule/agents/agent-standards-skill.md`（一份源文件 → `~/.agents/skills/global-agent-standards/SKILL.md`），由同步脚本部署。
+入口模板权威源：`~/Documents/我的代码/rule/agents/agent-standards-skill.md`（一份源文件 → `~/.agents/skills/global-agent-standards/SKILL.md`），由同步脚本部署。
 
 ## Skill 路径
 
 | 角色 | 路径 |
 |------|------|
-| **codeskill 权威源** | `~/Documents/code/skill/codeskill/<name>/` |
-| **ui-skills 权威源** | `~/Documents/code/skill/ui-skills/skills/<name>/` |
+| **codeskill 权威源** | `~/Documents/我的代码/skill/codeskill/<name>/` |
+| **ui-skills 权威源** | `~/Documents/我的代码/skill/ui-skills/skills/<name>/` |
 | **运行时 canonical** | `~/.agents/skills/<name>/`（`npx skills` 安装 + 上述两个权威源 rsync 进来） |
-| **Git 全量镜像** | `~/Documents/code/skill/global/<name>/` |
-| **场景路由** | `~/Documents/code/skill/SKILL_ROUTER.md` |
-| **全量目录** | `~/Documents/code/skill/SKILLS_INDEX.md` |
+| **Git 全量镜像** | `~/Documents/我的代码/skill/global/<name>/` |
+| **场景路由** | `~/Documents/我的代码/skill/SKILL_ROUTER.md` |
+| **全量目录** | `~/Documents/我的代码/skill/SKILLS_INDEX.md` |
 
 | Agent | 读取路径 |
 |-------|----------|
@@ -36,8 +36,8 @@ alwaysApply: true
 
 ```bash
 # 2026-11-01 起同步脚本已删除，改为手动落地：
-cp ~/Documents/code/rule/global/cursor/*.mdc ~/.cursor/rules/    # 规则
-cp ~/Documents/code/rule/commands/*.md ~/.cursor/commands/        # slash 命令
+cp ~/Documents/我的代码/rule/global/cursor/*.mdc ~/.cursor/rules/    # 规则
+cp ~/Documents/我的代码/rule/commands/*.md ~/.cursor/commands/        # slash 命令
 ln -sfn ~/.agents/skills/<name> ~/.cursor/skills/<name>           # 新 skill 链接
 ```
 
@@ -66,7 +66,7 @@ ln -sfn ~/.agents/skills/<name> ~/.cursor/skills/<name>           # 新 skill �
 | `create-design-md` | 生成 DESIGN.md |
 | `fixing-accessibility` / `fixing-metadata` / `fixing-motion-performance` | 专项修复 |
 
-本机备份：`~/Documents/code/skill/ui-skills/`。细则：`global-ui-skills.mdc`。
+本机备份：`~/Documents/我的代码/skill/ui-skills/`。细则：`global-ui-skills.mdc`。
 
 ## Interface Skills（jakubkrehel/skills）
 
@@ -83,9 +83,9 @@ ln -sfn ~/.agents/skills/<name> ~/.cursor/skills/<name>           # 新 skill �
 
 | 项 | 路径 |
 |----|------|
-| Canonical 备份 | `~/Documents/code/rule/mcp/canonical.json` |
-| 同步入口 | `python3 ~/Documents/code/rule/scripts/sync-global-mcp.py` |
-| 说明 | `~/Documents/code/rule/mcp/README.md` |
+| Canonical 备份 | `~/Documents/我的代码/rule/mcp/canonical.json` |
+| 同步入口 | `python3 ~/Documents/我的代码/rule/scripts/sync-global-mcp.py` |
+| 说明 | `~/Documents/我的代码/rule/mcp/README.md` |
 
 部署目标：Cursor（`~/.cursor/mcp.json`）/ WorkBuddy（`~/.workbuddy/mcp.json`）。新增服务器写进 `canonical.json` 后跑 `python3 scripts/sync-global-mcp.py`（密钥走 `secrets.local.json`）。已含 `chrome-devtools`（[ChromeDevTools/chrome-devtools-mcp](https://github.com/ChromeDevTools/chrome-devtools-mcp)）、`context-mode`（[mksglu/context-mode](https://github.com/mksglu/context-mode)）。
 
@@ -132,25 +132,25 @@ ln -sfn ~/.agents/skills/<name> ~/.cursor/skills/<name>           # 新 skill �
 
 所有智能体会话均挂载同一知识库（唯一路径，无 symlink / 旧名兼容）：
 
-- 根目录：`/Users/rui/Documents/code/agent_KB`
-- 协议：`/Users/rui/Documents/code/agent_KB/AGENTS.md`（**唯一行为源**）
+- 根目录：`/Users/rui/Documents/我的代码/agent_KB`
+- 协议：`/Users/rui/Documents/我的代码/agent_KB/AGENTS.md`（**唯一行为源**）
 - 默认可写：`inbox/`；**通用结论**经抽象后同轮可自动升 `memory/`；新建 playbook / profile / 项目级仍须确认
 - 业务仓：`.cursor/rules/agent_KB-pointer.mdc` + `AGENTS.md` 绑定 `projects/<repo>.md`
 - 查询：先读 `_meta/index.md`；有价值答案**回写 inbox**
 - 健康检查：触发语「体检 wiki」→ `_meta/lint` / `playbooks/wiki-lint`
 - 源材料：`raw/` 只读；编译进 wiki
-- **新建 / 打开未挂接的 `~/Documents/code/<repo>`**：立即跑  
-  `~/Documents/code/agent_KB/scripts/hook-project.sh <dir>`  
+- **新建 / 打开未挂接的 `~/Documents/我的代码/<repo>`**：立即跑  
+  `~/Documents/我的代码/agent_KB/scripts/hook-project.sh <dir>`  
   （用 `_templates/project-agents.md` 创建完整 `AGENTS.md`，不必先问用户）
 - Cursor 自动挂接：`workspaceOpen` / `sessionStart` hook（安装见下）
-- 工具备份与手动安装：`~/Documents/code/rule/agent_KB/README.md`
+- 工具备份与手动安装：`~/Documents/我的代码/rule/agent_KB/README.md`
 
 ```bash
 # 挂接单个项目
-~/Documents/code/agent_KB/scripts/hook-project.sh ~/Documents/code/<repo>
+~/Documents/我的代码/agent_KB/scripts/hook-project.sh ~/Documents/我的代码/<repo>
 
 # 安装 Cursor 自动创建 AGENTS.md
-~/Documents/code/agent_KB/scripts/install-cursor-auto-hook.sh
+~/Documents/我的代码/agent_KB/scripts/install-cursor-auto-hook.sh
 
 # 规范入口落地（手动）
 ```
@@ -160,7 +160,7 @@ ln -sfn ~/.agents/skills/<name> ~/.cursor/skills/<name>           # 新 skill �
 0. **按用户意图自动读对应 `SKILL.md`**（先 `SKILL_ROUTER.md`「自动调用协议」 / `using-agent-skills`），不必等用户点名；**全面 = 路由覆盖全部已装 skill**，同轮只 Read 1 个 L1（+ 可选门控/审查）
 1. 遵循 `global-agent-workflow.mdc`
 2. 挂载并遵守 `agent_KB` 协议；读 `_meta/index`、`profile/preferences.md`、相关 `playbooks/`、对应 `projects/*.md`
-3. 若当前仓在 `~/Documents/code/` 且尚未挂接 → **直接**跑 `hook-project.sh`
+3. 若当前仓在 `~/Documents/我的代码/` 且尚未挂接 → **直接**跑 `hook-project.sh`
 4. **识别到设计意图时自动**走 `global-ui-skills`（`npx ui-skills start` / `ui-skills-root`）
 5. 按场景读对应 `SKILL.md`（本轮仅 1 个 L1 主流程 skill）
-6. 覆盖自检：`python3 ~/Documents/code/skill/scripts/check-skill-coverage.py`
+6. 覆盖自检：`python3 ~/Documents/我的代码/skill/scripts/check-skill-coverage.py`

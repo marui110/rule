@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# 安装 Cursor 用户级自动挂接：打开 ~/Documents/code 下未挂接仓库时创建 AGENTS.md
-# 用法: ~/Documents/code/agent_KB/scripts/install-cursor-auto-hook.sh [--uninstall]
+# 安装 Cursor 用户级自动挂接：打开 ~/Documents/我的代码 下未挂接仓库时创建 AGENTS.md
+# 用法: ~/Documents/我的代码/agent_KB/scripts/install-cursor-auto-hook.sh [--uninstall]
 set -euo pipefail
 
-AGENT_KB="${AGENT_KB:-$HOME/Documents/code/agent_KB}"
+AGENT_KB="${AGENT_KB:-$HOME/Documents/我的代码/agent_KB}"
 SRC="$AGENT_KB/scripts/cursor-auto-hook-agent-kb.sh"
 HOOK_DIR="$HOME/.cursor/hooks"
 LINK="$HOOK_DIR/auto-hook-agent-kb.sh"

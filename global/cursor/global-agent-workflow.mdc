@@ -26,7 +26,7 @@ alwaysApply: true
 | 本机全局 | `~/.agents/skills/` | 同步安装；`npx skills add <owner/repo> -g -y -a cursor` |
 | Cursor 内置 | `~/.cursor/skills-cursor/` | 系统管理；**禁止**手动写入 |
 
-完整场景表：`~/Documents/code/skill/SKILL_ROUTER.md`（含**自动调用协议**）。全量目录：`~/Documents/code/skill/SKILLS_INDEX.md`。
+完整场景表：`~/Documents/我的代码/skill/SKILL_ROUTER.md`（含**自动调用协议**）。全量目录：`~/Documents/我的代码/skill/SKILLS_INDEX.md`。
 
 **自动调用（摘要）**：意图不明 → 读 `using-agent-skills`；意图明确 → 按 Router 读 **1 个 L1** 再动手；UI → **默认栈** `ui-skills-root` → `baseline-ui`/`improve-ui`（可选叠 `better-interface`）；营销 → `product-marketing`；生产报错 → `prod-error-layered-triage`。营销短名与大改版视觉 skill 为 **L3 点名**。全面 = 路由覆盖，不是每轮扫读。细则：`SKILL_ROUTER.md`。
 
@@ -132,7 +132,7 @@ alwaysApply: true
 
 ## 启动（每次会话）
 
-0. **按意图自动加载 skill**（不必等用户点名）；路由见 `~/Documents/code/skill/SKILL_ROUTER.md`。
+0. **按意图自动加载 skill**（不必等用户点名）；路由见 `~/Documents/我的代码/skill/SKILL_ROUTER.md`。
 1. 场景不明时读 `using-agent-skills`。
 2. 扫描项目本地 `AGENTS.md` / `CODEBUDDY.md` / `.cursor/rules/` / README。
 3. 明确任务、验收标准与范围；有歧义时 `interview-me` 或一次性向用户确认。
