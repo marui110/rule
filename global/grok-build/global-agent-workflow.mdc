@@ -22,21 +22,22 @@ alwaysApply: true
 
 | 来源 | 路径 | 说明 |
 |------|------|------|
-| 本机全局 | `~/.agents/skills/` | 唯一 canonical（Cursor / WorkBuddy symlink 过来） |
+| 本机全局 | `~/.agents/skills/` | 唯一 canonical（Grok Build / Claude Desktop symlink 过来） |
 | 本机全局 | `~/.agents/skills/` | 同步安装；`npx skills add <owner/repo> -g -y -a cursor` |
-| Cursor 内置 | `~/.cursor/skills-cursor/` | 系统管理；**禁止**手动写入 |
+| Grok Build 内置 | `~/.cursor/skills-cursor/` | 系统管理；**禁止**手动写入 |
 
 完整场景表：`~/Documents/我的代码/skill/SKILL_ROUTER.md`（含**自动调用协议**）。全量目录：`~/Documents/我的代码/skill/SKILLS_INDEX.md`。
 
 **自动调用（摘要）**：意图不明 → 读 `using-agent-skills`；意图明确 → 按 Router 读 **1 个 L1** 再动手；UI → **默认栈** `ui-skills-root` → `baseline-ui`/`improve-ui`（可选叠 `better-interface`）；营销 → `product-marketing`；生产报错 → `prod-error-layered-triage`。营销短名与大改版视觉 skill 为 **L3 点名**。全面 = 路由覆盖，不是每轮扫读。细则：`SKILL_ROUTER.md`。
 
-**meta**：`using-agent-skills`、`evolve-skills`、`brainstorming`、`writing-plans`、`executing-plans`、`subagent-driven-development`、`dispatching-parallel-agents`、`test-driven-development`、`systematic-debugging`、`verification-before-completion`、`using-git-worktrees`、`requesting-code-review`、`receiving-code-review`、`finishing-a-development-branch`、`writing-skills`、`context-mode`（大工具输出沙箱；`ctx-doctor`/`ctx-index`/`ctx-search`/`ctx-stats` 为 L3）、`context-engineering`。
+**meta**：`using-agent-skills`、`evolve-skills`、`brainstorming`、`writing-plans`、`executing-plans`、`subagent-driven-development`、`dispatching-parallel-agents`、`test-driven-development`、`systematic-debugging`、`full-delivery-no-shortcuts`、`verification-before-completion`、`using-git-worktrees`、`requesting-code-review`、`receiving-code-review`、`finishing-a-development-branch`、`writing-skills`、`context-mode`（大工具输出沙箱；`ctx-doctor`/`ctx-index`/`ctx-search`/`ctx-stats` 为 L3）、`context-engineering`。
 
 **工程生命周期**：`interview-me`、`idea-refine`、`prd-writer`、`spec-driven-development`、`constraint-driven-development`、`planning-and-task-breakdown`、`incremental-implementation`、`lean-build`、`context-engineering`、`source-driven-development`、`doubt-driven-development`、`investigate-first`、`debugging-and-error-recovery`、`diagnosing-bugs`、`surgical-patch`、`safe-refactor`、`migration`、`resolving-merge-conflicts`、`frontend-ui-engineering`、`api-and-interface-design`、`code-review-and-quality`、`code-simplification`、`security-and-hardening`、`performance-optimization`、`git-workflow-and-versioning`、`ci-cd-and-automation`、`deprecation-and-migration`、`documentation-and-adrs`、`observability-and-instrumentation`、`shipping-and-launch`、`codebase-design`、`domain-modeling`、`improve-codebase-architecture`、`graphify`、`research`、`deploy-to-vercel`、`vercel-post-deploy-verify`、`vercel-cli-with-tokens`、`vercel-optimize`、`vercel-react-best-practices`、`vercel-composition-patterns`、`prod-error-layered-triage`、`runtime-config-source-of-truth`、`encrypted-credential-cross-env-migration`、`local-shell-tooling-portability`。
 
 **视觉 / 设计（默认栈）**：`ui-skills-root` → `baseline-ui` / `improve-ui` → 可选 `better-interface`（或单项 `better-*`）；`create-design-md`、`fixing-accessibility`、`fixing-metadata`、`fixing-motion-performance`、`design-review`、`web-design-guidelines`、`framer-motion-patterns`、`frontend-ui-engineering`。**L3 点名**：`impeccable`、`design-taste-frontend`、`redesign-existing-projects`、`frontend-design`、`interface-review`、`break`、`variant`、`explain-interface`。
 
-**Caveman / Matt / grill**：已卸载；禁止调用。
+**Caveman**：已卸载；禁止调用。  
+**Matt / grill**（`mattpocock/skills`）：2026-11-29 已重装到 `~/.agents/skills` + `~/.cursor/skills`；可按 `SKILL_ROUTER.md` 调用（`ask-matt`/`grilling`/`implement`/`handoff` 等）。
 
 **测试 / 工具 / 极简**：`playwright-skill`、`browser-testing-with-devtools`、`ponytail`、`ponytail-review`、`ponytail-audit`。
 
@@ -44,7 +45,7 @@ alwaysApply: true
 
 **营销（coreyhaines31）**：入口 `product-marketing`；计划 `marketing-plan` / `marketing-ideas`；文案/转化/SEO `copywriting` / `cro` / `seo-audit`。**L3 短名**：`ads` · `analytics` · `emails` · `image` · `launch` · `pricing` · `schema` · `signup` · `social` · `video` 等（见 Router）。已卸：`marketing-council` · `directory-submissions`。
 
-**Cursor 内置**：`review-bugbot`、`review-security`、`babysit`、`split-to-prs`、`canvas`、`create-rule`、`create-skill`、`create-hook`、`create-subagent`、`automate`、`loop`、`shell`、`sdk`、`statusline`、`update-cursor-settings`、`update-cli-config`、`onboard`、`migrate-to-skills`、`review`。
+**Grok Build 内置**：`review-bugbot`、`review-security`、`babysit`、`split-to-prs`、`canvas`、`create-rule`、`create-skill`、`create-hook`、`create-subagent`、`automate`、`loop`、`shell`、`sdk`、`statusline`、`update-cursor-settings`、`update-cli-config`、`onboard`、`migrate-to-skills`、`review`。
 
 ## 技能选用（按场景）
 
@@ -78,6 +79,7 @@ alwaysApply: true
 | 行为保持重构 | `safe-refactor` |
 | 质量契约未写清 | `constraint-driven-development` |
 | 高过度工程风险新功能 | `lean-build` |
+| **1:1 / 100% / 完全对齐 / 禁偷工减料** | `full-delivery-no-shortcuts`（优先于 lean/ponytail） |
 | 声称完成 / 提交 / PR 前验证 | `verification-before-completion` |
 | merge/rebase 冲突中 | `resolving-merge-conflicts` |
 | schema/API/依赖迁移 | `migration` / `deprecation-and-migration` |
@@ -126,8 +128,8 @@ alwaysApply: true
 1. 命中意图 → **自动**读对应 `SKILL.md`（先 `SKILL_ROUTER.md` / `using-agent-skills`）。
 2. 同一轮**最多一个主流程 skill**（Phase A/B/C 或 Phase G）；审查类可末尾叠加。
 3. 全局 skill 读 `~/.agents/skills/<name>/SKILL.md`（或各端 symlink）。
-4. Cursor 内置读 `~/.cursor/skills-cursor/<name>/SKILL.md`。
-5. WorkBuddy 经 `~/.workbuddy/skills/` symlink 访问。
+4. Grok Build 内置读 `~/.cursor/skills-cursor/<name>/SKILL.md`。
+5. Claude Desktop 经 `~/.claude/skills/` symlink 访问。
 6. **Process skills 优先**：`brainstorming` / `systematic-debugging` 定方法，再叠加实现类。
 
 ## 启动（每次会话）

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""按角色精选子集，把 skill 仓链到 ~/.agents/skills，并桥接到 Cursor / WorkBuddy。
+"""按角色精选子集，把 skill 仓链到 ~/.agents/skills，并桥接到 Grok Build / Claude Desktop。
 
 默认 dry-run。不会把 skill/global 全量装进运行时。
 
@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shutil
 from pathlib import Path
 
@@ -23,9 +24,13 @@ RULE_ROOT = Path(os.environ.get("RULE_ROOT", "/Users/rui/Documents/我的代码/
 MANIFEST = SKILL_ROOT / "roles" / "ROLE_SKILL_SETS.json"
 CANONICAL = HOME / ".agents" / "skills"
 CURSOR_SKILLS = HOME / ".cursor" / "skills"
-WORKBUDDY_SKILLS = HOME / ".workbuddy" / "skills"
+CLAUDE_SKILLS = HOME / ".claude" / "skills"
+CLAUDE_MD = HOME / ".claude" / "CLAUDE.md"
 CURSOR_AGENTS = HOME / ".cursor" / "agents"
 RULE_AGENTS = RULE_ROOT / "agents"
+
+CLAUDE_RULES_START = "# >>> claude-desktop agent rules >>>"
+CLAUDE_RULES_END = "# <<< claude-desktop agent rules <<<"
 
 ROLE_AGENT_FILES = (
     "product.md",
@@ -60,11 +65,17 @@ def resolve_skill(name: str) -> Path | None:
 
 def ensure_link(target: Path, link: Path, apply: bool) -> str:
     want = str(target)
-    if link.is_symlink():
+    try:
+        is_link = link.is_symlink()
+        link_exists = link.exists()
+    except OSError:
+        is_link = False
+        link_exists = False
+    if is_link:
         if str(link.readlink()) == want:
             return "ok"
         action = "relink"
-    elif link.exists():
+    elif link_exists:
         return "keep-existing"
     else:
         action = "link"
@@ -89,6 +100,48 @@ def install_global_agent_standards(apply: bool) -> str:
     if apply:
         dest_dir.mkdir(parents=True, exist_ok=True)
         shutil.copy2(src, dest)
+        return "wrote"
+    return "would-write"
+
+
+def deploy_claude_rules(apply: bool) -> str:
+    """把全局规则入口写入 ~/.claude/CLAUDE.md 的受管区块。"""
+    block = "\n".join(
+        [
+            CLAUDE_RULES_START,
+            "# 本机运行时：Claude Desktop（本区块由 rule/scripts/sync-role-skills.py 维护）",
+            f"- 规范 skill：{CLAUDE_SKILLS / 'global-agent-standards' / 'SKILL.md'}",
+            f"- 规则入口：{RULE_ROOT / 'agents' / 'agent-standards-skill.md'}",
+            f"- 全局规则镜像：{RULE_ROOT / 'global' / 'grok-build'}（global-*.mdc）",
+            f"- 场景路由：{SKILL_ROOT / 'SKILL_ROUTER.md'}",
+            "- 修改代码 / UI、提交、新建项目前，先读 global-agent-standards 与对应 skill。",
+            "- 实质问题先查 agent_KB 并标 [KB 检索]；每次回答后立即按五问沉淀 inbox 或 --dismiss，不等会话结束。",
+            CLAUDE_RULES_END,
+        ]
+    )
+    existing = ""
+    try:
+        if CLAUDE_MD.exists():
+            existing = CLAUDE_MD.read_text(encoding="utf-8")
+    except OSError as exc:
+        return f"skip ({exc.strerror or exc})"
+
+    if CLAUDE_RULES_START in existing:
+        pattern = re.compile(
+            re.escape(CLAUDE_RULES_START) + r".*?" + re.escape(CLAUDE_RULES_END),
+            re.S,
+        )
+        updated = pattern.sub(block, existing)
+    elif existing.strip():
+        updated = f"{existing.rstrip()}\n\n{block}\n"
+    else:
+        updated = f"{block}\n"
+
+    if updated == existing:
+        return "ok"
+    if apply:
+        CLAUDE_MD.parent.mkdir(parents=True, exist_ok=True)
+        CLAUDE_MD.write_text(updated, encoding="utf-8")
         return "wrote"
     return "would-write"
 
@@ -134,9 +187,7 @@ def sync_agents(apply: bool) -> list[str]:
 
 def bridge_skill(canon: Path, name: str, apply: bool) -> int:
     bridged = 0
-    for bridge_root in (CURSOR_SKILLS, WORKBUDDY_SKILLS):
-        if bridge_root == WORKBUDDY_SKILLS and not bridge_root.parent.exists():
-            continue
+    for bridge_root in (CURSOR_SKILLS, CLAUDE_SKILLS):
         b = ensure_link(canon, bridge_root / name, apply)
         if b in ("link", "relink"):
             bridged += 1
@@ -166,6 +217,9 @@ def main() -> int:
     print(f"roles: {', '.join(roles)}")
     print(f"unique skills: {len(names)}")
     print(f"mode: {'APPLY' if args.apply else 'DRY-RUN'}")
+    print()
+
+    print(f"claude rules: {deploy_claude_rules(args.apply)}")
     print()
 
     missing: list[str] = []

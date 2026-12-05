@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 安装 Cursor 用户级自动挂接：打开 ~/Documents/我的代码 下未挂接仓库时创建 AGENTS.md
+# 安装 Grok Build 用户级自动挂接：打开 ~/Documents/我的代码 下未挂接仓库时创建 AGENTS.md
 # 用法: ~/Documents/我的代码/agent_KB/scripts/install-cursor-auto-hook.sh [--uninstall]
 set -euo pipefail
 

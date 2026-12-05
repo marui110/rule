@@ -8,22 +8,22 @@
 |------|------|
 | Canonical（Git 镜像 / 备份） | `mcp/canonical.json` |
 | 本地密钥（不进 Git） | `mcp/secrets.local.json` |
-| 导入源 Cursor | `~/.cursor/mcp.json` |
+| 导入源 Grok Build | `~/.cursor/mcp.json` |
 | 入口脚本 | `scripts/sync-global-mcp.py`（无 `.sh` 包装） |
 
 ## 部署目标
 
-本机 agent：**Cursor** · **WorkBuddy**。
+本机 agent：**Grok Build** · **Claude Desktop**。
 
 | Agent | 路径 | 格式说明 |
 |-------|------|----------|
-| Cursor | `~/.cursor/mcp.json` | `{ "url" }` 或 `{ "command", "args" }` |
-| WorkBuddy | `~/.workbuddy/mcp.json` | `{ "mcpServers": { "type": "http\|stdio", ... } }`（合并写入，保留设置页里自己加的项） |
+| Grok Build | `~/.cursor/mcp.json` | `{ "url" }` 或 `{ "command", "args" }` |
+| Claude Desktop | `~/.claude/mcp.json` | `{ "mcpServers": { "type": "http\|stdio", ... } }`（合并写入，保留设置页里自己加的项） |
 
 ## 用法
 
 ```bash
-# 从 Cursor 导入到 canonical，再部署到全部 Agent
+# 从 Grok Build 导入到 canonical，再部署到全部 Agent
 python3 ~/Documents/我的代码/rule/scripts/sync-global-mcp.py --import
 
 # 仅按 mcp/canonical.json 部署（不改 canonical）
@@ -34,7 +34,7 @@ python3 ~/Documents/我的代码/rule/scripts/sync-global-mcp.py
 
 ## 新增 MCP
 
-1. 编辑 `mcp/canonical.json`（推荐，便于 Git 备份），或在 Cursor 中添加后 `--import`
+1. 编辑 `mcp/canonical.json`（推荐，便于 Git 备份），或在 Grok Build 中添加后 `--import`
 2. 需要密钥时写入 `mcp/secrets.local.json`（已 `.gitignore`）
 3. 运行 `python3 scripts/sync-global-mcp.py`
 
@@ -68,8 +68,8 @@ python3 ~/Documents/我的代码/rule/scripts/sync-global-mcp.py
 
 ## 注意
 
-- WorkBuddy 的 MCP 存在 `~/.workbuddy/mcp.json`，同步时按 server 名合并，不会覆盖你手动加的项
-- WorkBuddy 里 OAuth 类 MCP（如 Vercel）需在 app 内单独登录一次
+- Claude Desktop 的 MCP 存在 `~/.claude/mcp.json`，同步时按 server 名合并，不会覆盖你手动加的项
+- Claude Desktop 里 OAuth 类 MCP（如 Vercel）需在 app 内单独登录一次
 - `~/.cursor/mcp.json` 若被 root 占用（历史上 sudo 写过）会写入失败；先 `sudo chown rui:staff ~/.cursor/mcp.json`
 - 本地密钥（如 `FIRECRAWL_API_KEY`）**不放** `mcp/canonical.json`，放 `mcp/secrets.local.json`。同步时自动注入对应 server 的 `env`
 - `chrome-devtools` 默认带 `--no-usage-statistics`；需要完整浏览器调试时确保本机已装 Chrome

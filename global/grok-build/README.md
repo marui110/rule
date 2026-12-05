@@ -1,4 +1,4 @@
-# 全局 Cursor 规则
+# 全局 Grok Build 规则
 
 跨项目 Agent 规范，不绑定任何单一仓库。
 
@@ -29,7 +29,7 @@
 | 类型 | 路径 |
 |------|------|
 | **codeskill 权威源** | `~/Documents/我的代码/skill/codeskill/`（含 `evolve-skills` 及 SaaS 沉淀 skill） |
-| **运行时 canonical** | `~/.agents/skills/` → Cursor / WorkBuddy symlink |
+| **运行时 canonical** | `~/.agents/skills/` → Grok Build / Claude Desktop symlink |
 
 | Skill | 用途 |
 |-------|------|
@@ -42,15 +42,15 @@
 同步至所有 Agent（2026-11-01 起手动，脚本已删除）：
 
 ```bash
-cp ~/Documents/我的代码/rule/global/cursor/*.mdc ~/.cursor/rules/
+cp ~/Documents/我的代码/rule/global/grok-build/*.mdc ~/.cursor/rules/
 cp ~/Documents/我的代码/rule/commands/*.md ~/.cursor/commands/
 ln -sfn ~/.agents/skills/<name> ~/.cursor/skills/<name>
 ```
 
 | Agent | 规则 | Skills |
 |-------|------|--------|
-| Cursor | `~/.cursor/rules/global-*.mdc` | `~/.cursor/skills/` |
-| WorkBuddy | 用户级 skill `global-agent-standards` + 项目 `AGENTS.md` | `~/.workbuddy/skills/` |
+| Grok Build | `~/.cursor/rules/global-*.mdc` | `~/.cursor/skills/` |
+| Claude Desktop | 用户级 skill `global-agent-standards` + 项目 `AGENTS.md` | `~/.claude/skills/` |
 
 MCP 同步：`python3 ~/Documents/我的代码/rule/scripts/sync-global-mcp.py --import`（详见 `~/Documents/我的代码/rule/mcp/README.md`）。
 

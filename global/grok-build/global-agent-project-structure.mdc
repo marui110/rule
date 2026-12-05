@@ -9,7 +9,7 @@ alwaysApply: true
 
 **不适用**：普通应用仓库（Next.js / 纯库等）— 用现有 `global-nextjs-saas-*` 与项目本地规则。
 
-本机 agent：Cursor / WorkBuddy，两者都会读仓库根的 `AGENTS.md`（WorkBuddy 还读 `CODEBUDDY.md`），所以项目入口统一用 `AGENTS.md`。
+本机 agent：Grok Build / Claude Desktop，两者都会读仓库根的 `AGENTS.md`（Claude Desktop 还读 `CODEBUDDY.md`），所以项目入口统一用 `AGENTS.md`。
 
 ## 标准树
 
@@ -72,4 +72,4 @@ my-agent-project/
 
 - 本机全局 skills / rules 走 `global-agent-manifest` / `global-skills-evolution`。
 - 项目内 `skills/`、`agents/`、`memory/` 是**仓库本地**编排层；不替代 `~/.agents/skills`。
-- 全局标准改动落地：`cp ~/Documents/我的代码/rule/global/cursor/*.mdc ~/.cursor/rules/`（同步脚本已删除）
+- 全局标准改动落地：`cp ~/Documents/我的代码/rule/global/grok-build/*.mdc ~/.cursor/rules/`（同步脚本已删除）

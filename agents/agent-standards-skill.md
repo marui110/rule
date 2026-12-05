@@ -1,20 +1,20 @@
 ---
 name: global-agent-standards
-description: 全局工程规范入口（Cursor global-*.mdc 的镜像）。改代码、改 UI、提交、新建项目、跨 Agent 同步前读本 skill 取规则路径与工作流；纯问答/闲聊不要加载。
+description: 全局工程规范入口（Grok Build global-*.mdc 的镜像）。改代码、改 UI、提交、新建项目、跨 Agent 同步前读本 skill 取规则路径与工作流；纯问答/闲聊不要加载。
 ---
 
-# 全局 Agent 规范（WorkBuddy / Cursor 共用）
+# 全局 Agent 规范（Claude Desktop / Grok Build 共用）
 
-本机 agent 清单：**Cursor** · **WorkBuddy**（Claude Code / Codex / VS Code Copilot 已不在本机使用）。
+本机 agent 清单：**Grok Build** · **Claude Desktop**。
 
 ## 规则路径（优先级：项目 > 全局）
 
 | 角色 | 路径 |
 |------|------|
 | 全局规则（唯一真相） | `~/.cursor/rules/global-*.mdc` |
-| 规则 Git 镜像 | `~/Documents/我的代码/rule/global/cursor/` |
-| Cursor 项目规则 | `<repo>/.cursor/rules/*.mdc` |
-| 任意 agent 项目入口 | `<repo>/AGENTS.md`（WorkBuddy 也读 `CODEBUDDY.md`） |
+| 规则 Git 镜像 | `~/Documents/我的代码/rule/global/grok-build/` |
+| Grok Build 项目规则 | `<repo>/.cursor/rules/*.mdc` |
+| 任意 agent 项目入口 | `<repo>/AGENTS.md`（Claude Desktop 也读 `CLAUDE.md`） |
 
 ## Skills 路径
 
@@ -23,12 +23,12 @@ description: 全局工程规范入口（Cursor global-*.mdc 的镜像）。改�
 | 运行时 canonical（唯一真相） | `~/.agents/skills/<name>/SKILL.md` |
 | codeskill 权威源 | `~/Documents/我的代码/skill/codeskill/<name>/` |
 | ui-skills 权威源 | `~/Documents/我的代码/skill/ui-skills/skills/<name>/` |
-| Cursor | `~/.cursor/skills/`（symlink） |
-| WorkBuddy | `~/.workbuddy/skills/`（symlink） |
+| Grok Build | `~/.cursor/skills/`（symlink） |
+| Claude Desktop | `~/.claude/skills/`（symlink） |
 | Git 全量镜像 | `~/Documents/我的代码/skill/global/<name>/` |
 | 场景路由 / 全量目录 | `~/Documents/我的代码/skill/SKILL_ROUTER.md`、`SKILLS_INDEX.md` |
 
-**不要直接改** `~/.cursor/skills`、`~/.workbuddy/skills`（都是 symlink）；改 codeskill / ui-skills / `~/.agents/skills`，再手动补 symlink（`ln -sfn ~/.agents/skills/<name> ~/.cursor/skills/<name>`）。
+**不要直接改** `~/.cursor/skills`、`~/.claude/skills`（都是 symlink）；改 codeskill / ui-skills / `~/.agents/skills`，再手动补 symlink（`ln -sfn ~/.agents/skills/<name> ~/.cursor/skills/<name>` 与 `~/.claude/skills/<name>`）。
 
 ## 自动触发（命中意图先读 SKILL.md，同轮只 1 个 L1 主 skill）
 
@@ -66,9 +66,9 @@ description: 全局工程规范入口（Cursor global-*.mdc 的镜像）。改�
 
 | 目标 | 命令 |
 |------|------|
-| Cursor 规则 | `cp ~/Documents/我的代码/rule/global/cursor/*.mdc ~/.cursor/rules/` |
-| Cursor 命令 | `cp ~/Documents/我的代码/rule/commands/*.md ~/.cursor/commands/` |
-| WorkBuddy/Cursor 用户级 skill | `cp ~/Documents/我的代码/rule/agents/agent-standards-skill.md ~/.agents/skills/global-agent-standards/SKILL.md` |
+| Grok Build 规则 | `cp ~/Documents/我的代码/rule/global/grok-build/*.mdc ~/.cursor/rules/` |
+| Grok Build 命令 | `cp ~/Documents/我的代码/rule/commands/*.md ~/.cursor/commands/` |
+| Claude Desktop/Grok Build 用户级 skill | `cp ~/Documents/我的代码/rule/agents/agent-standards-skill.md ~/.agents/skills/global-agent-standards/SKILL.md` |
 | MCP | `python3 ~/Documents/我的代码/rule/scripts/sync-global-mcp.py` |
 | 运行时 | `python3 ~/Documents/我的代码/rule/scripts/sync-global-env.py` |
-| 新 skill 链接 | `ln -sfn ~/.agents/skills/<name> ~/.cursor/skills/<name>`，WorkBuddy 同法 |
+| 新 skill 链接 | `ln -sfn ~/.agents/skills/<name> ~/.cursor/skills/<name>`，Claude Desktop 同法（`~/.claude/skills/<name>`） |

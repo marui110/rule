@@ -1,6 +1,6 @@
 # Sync Global Skills
 
-把**精选** skill 落到 `~/.agents/skills/`（canonical），再桥接 Cursor / WorkBuddy，并部署角色 Subagent。
+把**精选** skill 落到 `~/.agents/skills/`（canonical），再桥接 Grok Build / Claude Desktop，并部署角色 Subagent。
 
 > 禁止把 `skill/global/` 全量 203 装进运行时（目录税）。角色清单见 `skill/roles/ROLE_SKILL_SETS.json`。
 > 路径以 `/Users/rui/Documents/我的代码/` 为准（旧 `~/Documents/code/` 已不存在）。

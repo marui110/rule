@@ -1,19 +1,19 @@
 # Agent 指令
 
-本机 agent / IDE：**Cursor** · **WorkBuddy**（Claude Code / Codex / VS Code Copilot / CC Switch / Trae / DeepSeek Harness 已移除）。
+本机 agent / IDE：**Grok Build** · **Claude Desktop**（Claude Code / Codex / VS Code Copilot / CC Switch / Trae / DeepSeek Harness 已移除）。
 
 | 层级 | 路径 |
 |------|------|
 | 全局（跨项目） | `~/.cursor/rules/global-*.mdc`（见 `global-agent-manifest.mdc`） |
-| 全局 Skills（运行时 canonical） | `~/.agents/skills/` → Cursor / WorkBuddy symlink |
+| 全局 Skills（运行时 canonical） | `~/.agents/skills/` → Grok Build / Claude Desktop symlink |
 | **Skill 生效范围** | `~/.agents/skills/` 按角色精选（见 `skill/roles/`）；全量镜像仍在 `skill/global/`（~203）。同步：`python3 scripts/sync-role-skills.py --apply` |
 | Git 全量镜像 | `~/Documents/我的代码/skill/global/` |
 | 场景路由 / 目录 | `~/Documents/我的代码/skill/SKILL_ROUTER.md`、`SKILLS_INDEX.md` |
 | codeskill 权威源 | `~/Documents/我的代码/skill/codeskill/`（含 `evolve-skills`） |
 | UI Skills（ibelick） | `~/Documents/我的代码/skill/ui-skills/` → `ui-skills-root` 等；规则 `global-ui-skills.mdc` |
-| 全局规范入口（一份源一处落地） | `agents/agent-standards-skill.md` → `~/.agents/skills/global-agent-standards/SKILL.md`（WorkBuddy/Cursor 用户级 skill） |
+| 全局规范入口（一份源一处落地） | `agents/agent-standards-skill.md` → `~/.agents/skills/global-agent-standards/SKILL.md`（Claude Desktop/Grok Build 用户级 skill） |
 | Agent 项目脚手架 | `global-agent-project-structure.mdc`（新建 Agent 编排项目时） |
-| 规则镜像（本仓库） | `global/cursor/` |
+| 规则镜像（本仓库） | `global/grok-build/` |
 | Slash 命令（本仓库） | `commands/*.md` → `~/.cursor/commands` |
 | 本项目 | `project/.cursor/rules/*.mdc` |
 
@@ -25,13 +25,13 @@
 
 | 改了什么 | 怎么生效 |
 |----------|----------|
-| `global/cursor/*.mdc` | `cp global/cursor/*.mdc ~/.cursor/rules/`（Cursor 直接读这里） |
+| `global/grok-build/*.mdc` | `cp global/grok-build/*.mdc ~/.cursor/rules/`（Grok Build 直接读这里） |
 | `commands/*.md` | `cp commands/*.md ~/.cursor/commands/` |
 | `agents/agent-standards-skill.md` | `cp agents/agent-standards-skill.md ~/.agents/skills/global-agent-standards/SKILL.md` |
-| 新增 skill | `npx skills add <owner/repo> -g -y`（装进 `~/.agents/skills/`），再 `ln -sfn ~/.agents/skills/<name> ~/.cursor/skills/<name>` 与 `~/.workbuddy/skills/<name>` |
-| MCP | 手改 `~/.cursor/mcp.json` 与 `~/.workbuddy/mcp.json`，字段参考 `mcp/canonical.json`；细则 `mcp/README.md` |
+| 新增 skill | `npx skills add <owner/repo> -g -y`（装进 `~/.agents/skills/`），再 `ln -sfn ~/.agents/skills/<name> ~/.cursor/skills/<name>` 与 `~/.claude/skills/<name>` |
+| MCP | 手改 `~/.cursor/mcp.json` 与 `~/.claude/mcp.json`，字段参考 `mcp/canonical.json`；细则 `mcp/README.md` |
 
-运行时环境（已固化，无需再同步）：Python → `~/.local/bin/python3`（uv，3.15.0）；Node → `/opt/homebrew/bin/node`。详见 `env/README.md`。
+运行时环境（已固化，无需再同步）：Python → `~/.local/bin/python3`（uv 托管 3.13，当前 3.13.18）；uv → `/opt/homebrew/bin/uv`；Node → `/opt/homebrew/bin/node`。详见 `env/README.md`。
 
 MCP 备份源：`mcp/canonical.json`（含 `chrome-devtools` 等）。细则：`mcp/README.md`。
 
@@ -50,11 +50,11 @@ npx skills add ibelick/ui-skills -g -y    # 装进 ~/.agents/skills/
 npx skills update -g                      # 全量更新已装 skill
 ```
 
-装完后想给 Cursor / WorkBuddy 用，需要自己补链接：
+装完后想给 Grok Build / Claude Desktop 用，需要自己补链接：
 
 ```bash
 ln -sfn ~/.agents/skills/<name> ~/.cursor/skills/<name>
-ln -sfn ~/.agents/skills/<name> ~/.workbuddy/skills/<name>
+ln -sfn ~/.agents/skills/<name> ~/.claude/skills/<name>
 ```
 
 > 定时任务（LaunchAgent `com.user.agent-standards-daily-sync`）、`scripts/daily-sync.sh`、
@@ -64,7 +64,7 @@ ln -sfn ~/.agents/skills/<name> ~/.workbuddy/skills/<name>
 
 - codeskill 权威源：`~/Documents/我的代码/skill/codeskill/`（含 `evolve-skills`）
 - ui-skills：`~/Documents/我的代码/skill/ui-skills/skills/`
-- 运行时：`~/.agents/skills/` → Cursor / WorkBuddy symlink
+- 运行时：`~/.agents/skills/` → Grok Build / Claude Desktop symlink
 - Git 镜像：`~/Documents/我的代码/skill/global/`
 - Meta skill：`evolve-skills`
 - 规则：`global-skills-evolution.mdc`
@@ -76,7 +76,7 @@ ln -sfn ~/.agents/skills/<name> ~/.workbuddy/skills/<name>
 - 协议：`/Users/rui/Documents/我的代码/agent_KB/AGENTS.md`（唯一行为源）
 - 本项目页：`/Users/rui/Documents/我的代码/agent_KB/projects/rule.md`
 - 写入：仅 `inbox/`；正式区需用户确认晋升
-- 工具备份 / Cursor 自动挂接：`agent_KB/`（本仓）+ `scripts/hook-project.sh`
+- 工具备份 / Grok Build 自动挂接：`agent_KB/`（本仓）+ `scripts/hook-project.sh`
 - 新业务仓：`~/Documents/我的代码/agent_KB/scripts/hook-project.sh <dir>` 创建完整 `AGENTS.md`
 - 安装自动 hook：`~/Documents/我的代码/agent_KB/scripts/install-cursor-auto-hook.sh`
 

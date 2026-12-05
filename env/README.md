@@ -4,9 +4,10 @@
 
 | 工具 | 路径 |
 |------|------|
-| Python | uv 托管：`~/.local/bin/python3` → `~/.local/share/uv/python/cpython-…`（当前 3.13.18，2026-11-18 全机统一：uv 下仅保留此一个版本） |
+| Python | uv 托管：`~/.local/bin/python3` → `~/.local/share/uv/python/cpython-3.13-macos-aarch64-none`（当前 3.13.18） |
+| uv | Homebrew：`/opt/homebrew/bin/uv` |
 | Node.js | Homebrew：`/opt/homebrew/bin/node` |
-| PATH | `~/.local/bin` → homebrew → 系统路径 |
+| PATH | `~/.local/bin` → `/opt/homebrew/bin` → `/usr/local/bin` → 系统路径 |
 
 `terminal.integrated.env.osx` 仅同步 PATH，不写入代理变量。
 
@@ -15,40 +16,34 @@
 安装 / 升级 uv Python：
 
 ```bash
-uv python install 3.13 --default
-# 或装最新：uv python install <version> --default
+/opt/homebrew/bin/uv python install 3.13 --default
+# 或装最新：/opt/homebrew/bin/uv python install <version> --default
 ```
 
 ## 部署目标
 
 | 目标 | 写入位置 | 说明 |
 |------|----------|------|
-| Cursor | `~/Library/Application Support/Cursor/User/settings.json` | `terminal.integrated.env.osx` + python/node 解释器键 |
+| Grok Build | `~/Library/Application Support/Cursor/User/settings.json` | `terminal.integrated.env.osx` + `python.defaultInterpreterPath` + node 路径 |
 | 登录 shell | `~/.zprofile` | 受管 PATH 块 |
-| WorkBuddy | `~/.workbuddy/app/app-config.json` → `bundledRuntime` | 关掉自带托管运行时，回落到系统检测（uv python 3.13.18 / Homebrew node） |
+| Claude Desktop | `~/Library/Application Support/Claude/claude_desktop_config.json`（同时兼容 `Claude-3p`） | 每个 stdio MCP server 的 `env.PATH` |
+| Claude Code | `~/.claude/settings.json` | `env.PATH` |
 
-### WorkBuddy 使用 uv Python / 系统 Node
+### Claude Desktop / Grok Build 统一使用 uv Python 与 Homebrew Node
 
-WorkBuddy 默认在 PATH 前面插自己的托管运行时（`~/.workbuddy/binaries/python/versions/3.13.12`、
-`.../node/versions/22.22.2-6`），所以 `python3` / `node` 会解析到托管版本。关掉的办法：
+`python3` 解析到 uv 托管的 3.13，`uv` 与 `node` 解析到 Homebrew。Claude Desktop 是 GUI 应用，不读取 `~/.zprofile`，因此同步脚本直接把 PATH 写入 MCP server 的 `env` 和 `~/.claude/settings.json`；Grok Build 则写入 `terminal.integrated.env.osx` 与解释器键。
 
-```json
-// ~/.workbuddy/app/app-config.json
-"bundledRuntime": {
-  "enabled": true,
-  "tools": { "node": false, "python": false, "gitBash": true, "brokeredShell": true }
-}
+项目内的 `uv run` 仍按项目的 `.python-version` 与 `pyproject.toml` 选择解释器；如果要强制只用 uv 托管版本，在项目 `pyproject.toml` 加：
+
+```toml
+[tool.uv]
+python-preference = "only-managed"
 ```
-
-- 只关 `node` / `python`，保留 `gitBash` 与 `brokeredShell`（沙箱 shell 依赖它们）
-- 关掉后走 `systemDetectionCache`：`~/.local/bin/python3`(uv 3.15.0) / `/opt/homebrew/bin/node`(26.x)
-- 已装的两个托管版本**没有卸载**，想回退把 `false` 改回 `true` 即可
-- 生效时机：新会话/重启 app；注意「安全中心 → 文件备份」开关会强制把 `bundledRuntime` 全部重置为启用
 
 ## 用法
 
 ```bash
-python3 ~/Documents/我的代码/rule/scripts/sync-global-env.py
+/Users/rui/.local/bin/python3 ~/Documents/我的代码/rule/scripts/sync-global-env.py
 ```
 
 > 2026-11-01 起 `.sh` 包装脚本已删除，直接用 Python 入口。改完 `env/canonical.json` 跑一次即可。

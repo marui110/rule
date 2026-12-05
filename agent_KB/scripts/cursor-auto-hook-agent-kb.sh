@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Cursor user hook: 打开 ~/Documents/我的代码 下未挂接仓库时，自动创建 AGENTS.md 并挂接 agent_KB。
+# Grok Build user hook: 打开 ~/Documents/我的代码 下未挂接仓库时，自动创建 AGENTS.md 并挂接 agent_KB。
 # 事件: workspaceOpen / sessionStart
 # 依赖: python3（解析 stdin JSON）、agent_KB/scripts/hook-project.sh
 #

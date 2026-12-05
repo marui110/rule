@@ -6,7 +6,7 @@
 # 手动挂接任意仓
 ~/Documents/我的代码/agent_KB/scripts/hook-project.sh <project_dir>
 
-# 安装 Cursor 用户 hook（打开未挂接的 code/ 仓 → 自动创建 AGENTS.md）
+# 安装 Grok Build 用户 hook（打开未挂接的 code/ 仓 → 自动创建 AGENTS.md）
 ~/Documents/我的代码/agent_KB/scripts/install-cursor-auto-hook.sh
 ```
 
@@ -14,7 +14,7 @@
 
 ## 手动片段（脚本不可用时）
 
-将以下片段写入业务项目的 `AGENTS.md`（Cursor / WorkBuddy 都读它）或 `.cursor/rules/agent_KB-pointer.mdc`：
+将以下片段写入业务项目的 `AGENTS.md`（Grok Build / Claude Desktop 都读它）或 `.cursor/rules/agent_KB-pointer.mdc`：
 
 ```markdown
 ## 个人知识库（agent_KB）

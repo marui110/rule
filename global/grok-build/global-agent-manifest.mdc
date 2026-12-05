@@ -1,18 +1,18 @@
 ---
-description: 跨 Agent 全局规范入口 — Cursor / WorkBuddy 路径与优先级
+description: 跨 Agent 全局规范入口 — Grok Build / Claude Desktop 路径与优先级
 alwaysApply: true
 ---
 
 # 跨 Agent 规范入口
 
-本机 agent（2026-11）：**Cursor** · **WorkBuddy**。Claude Code / Codex / VS Code Copilot / CC Switch / Trae / DeepSeek Harness 已移除（本机未安装）。
+本机 agent（2026-11）：**Grok Build** · **Claude Desktop**。Claude Code / Codex / VS Code Copilot / CC Switch / Trae / DeepSeek Harness 已移除（本机未安装）。
 
 ## 规则路径（优先级：项目 > 全局）
 
 | Agent | 全局规则 | 项目规则 |
 |-------|----------|----------|
-| **Cursor** | `~/.cursor/rules/global-*.mdc` | `<repo>/.cursor/rules/*.mdc`、`<repo>/AGENTS.md` |
-| **WorkBuddy** | 用户级 skill `global-agent-standards`（`~/.workbuddy/skills/`） | `<repo>/AGENTS.md`、`<repo>/CODEBUDDY.md`、`<repo>/.codebuddy/CODEBUDDY.md` |
+| **Grok Build** | `~/.cursor/rules/global-*.mdc` | `<repo>/.cursor/rules/*.mdc`、`<repo>/AGENTS.md` |
+| **Claude Desktop** | 用户级 skill `global-agent-standards`（`~/.claude/skills/`） | `<repo>/AGENTS.md`、`<repo>/CODEBUDDY.md`、`<repo>/.codebuddy/CODEBUDDY.md` |
 
 入口模板权威源：`~/Documents/我的代码/rule/agents/agent-standards-skill.md`（一份源文件 → `~/.agents/skills/global-agent-standards/SKILL.md`），由同步脚本部署。
 
@@ -29,14 +29,14 @@ alwaysApply: true
 
 | Agent | 读取路径 |
 |-------|----------|
-| **Cursor** | `~/.cursor/skills/`（symlink → canonical） |
-| **WorkBuddy** | `~/.workbuddy/skills/`（symlink → canonical） |
+| **Grok Build** | `~/.cursor/skills/`（symlink → canonical） |
+| **Claude Desktop** | `~/.claude/skills/`（symlink → canonical） |
 
 安装/同步：
 
 ```bash
 # 2026-11-01 起同步脚本已删除，改为手动落地：
-cp ~/Documents/我的代码/rule/global/cursor/*.mdc ~/.cursor/rules/    # 规则
+cp ~/Documents/我的代码/rule/global/grok-build/*.mdc ~/.cursor/rules/    # 规则
 cp ~/Documents/我的代码/rule/commands/*.md ~/.cursor/commands/        # slash 命令
 ln -sfn ~/.agents/skills/<name> ~/.cursor/skills/<name>           # 新 skill 链接
 ```
@@ -51,6 +51,7 @@ ln -sfn ~/.agents/skills/<name> ~/.cursor/skills/<name>           # 新 skill �
 | `nextjs-saas-feature-scaffold` | 新 feature 脚手架 |
 | `saas-tenant-membership` | 租户成员关系 |
 | `evolve-skills` | 全局 skill 自进化（纠正 / 踩坑写回） |
+| `full-delivery-no-shortcuts` | 1:1 / 100% 任务禁 stub、禁半成品冒充完成 |
 | `prod-error-layered-triage` | 生产报错四层分流（缓存/env/数据/构建） |
 | `runtime-config-source-of-truth` | 运行时配置真相来源 + 多环境实例级覆盖 |
 | `encrypted-credential-cross-env-migration` | 加密凭据跨库迁移四步套路 |
@@ -87,7 +88,7 @@ ln -sfn ~/.agents/skills/<name> ~/.cursor/skills/<name>           # 新 skill �
 | 同步入口 | `python3 ~/Documents/我的代码/rule/scripts/sync-global-mcp.py` |
 | 说明 | `~/Documents/我的代码/rule/mcp/README.md` |
 
-部署目标：Cursor（`~/.cursor/mcp.json`）/ WorkBuddy（`~/.workbuddy/mcp.json`）。新增服务器写进 `canonical.json` 后跑 `python3 scripts/sync-global-mcp.py`（密钥走 `secrets.local.json`）。已含 `chrome-devtools`（[ChromeDevTools/chrome-devtools-mcp](https://github.com/ChromeDevTools/chrome-devtools-mcp)）、`context-mode`（[mksglu/context-mode](https://github.com/mksglu/context-mode)）。
+部署目标：Grok Build（`~/.cursor/mcp.json`）/ Claude Desktop（`~/.claude/mcp.json`）。新增服务器写进 `canonical.json` 后跑 `python3 scripts/sync-global-mcp.py`（密钥走 `secrets.local.json`）。已含 `chrome-devtools`（[ChromeDevTools/chrome-devtools-mcp](https://github.com/ChromeDevTools/chrome-devtools-mcp)）、`context-mode`（[mksglu/context-mode](https://github.com/mksglu/context-mode)）。
 
 ## Context Mode（mksglu/context-mode）
 
@@ -112,7 +113,8 @@ ln -sfn ~/.agents/skills/<name> ~/.cursor/skills/<name>           # 新 skill �
 ## 精简策略（2026-09）
 
 - 已卸：Remotion 全家桶、`find-skills`、context-mode 运维型 skill
-- 已卸：Matt/grill/caveman 全家桶（`ask-matt`/`implement`/`handoff`/`grilling`/`caveman*`/`cavecrew`/…）
+- 已卸：caveman 全家桶（`caveman*`/`cavecrew`/…）
+- 2026-11-29 重装：`mattpocock/skills`（`ask-matt`/`implement`/`handoff`/`grilling`/`tdd`/`to-spec` 等；与既有同名 skill 冲突的 4 项未覆盖：`codebase-design`/`diagnosing-bugs`/`domain-modeling`/`research`）
 - 已卸：`marketing-council` · `directory-submissions`
 - UI 默认栈固定；大改版视觉 skill → L3
 - 营销短名 → L3
@@ -142,14 +144,14 @@ ln -sfn ~/.agents/skills/<name> ~/.cursor/skills/<name>           # 新 skill �
 - **新建 / 打开未挂接的 `~/Documents/我的代码/<repo>`**：立即跑  
   `~/Documents/我的代码/agent_KB/scripts/hook-project.sh <dir>`  
   （用 `_templates/project-agents.md` 创建完整 `AGENTS.md`，不必先问用户）
-- Cursor 自动挂接：`workspaceOpen` / `sessionStart` hook（安装见下）
+- Grok Build 自动挂接：`workspaceOpen` / `sessionStart` hook（安装见下）
 - 工具备份与手动安装：`~/Documents/我的代码/rule/agent_KB/README.md`
 
 ```bash
 # 挂接单个项目
 ~/Documents/我的代码/agent_KB/scripts/hook-project.sh ~/Documents/我的代码/<repo>
 
-# 安装 Cursor 自动创建 AGENTS.md
+# 安装 Grok Build 自动创建 AGENTS.md
 ~/Documents/我的代码/agent_KB/scripts/install-cursor-auto-hook.sh
 
 # 规范入口落地（手动）

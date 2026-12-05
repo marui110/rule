@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Sync MCP servers from canonical config to Cursor and WorkBuddy.
+"""Sync MCP servers from canonical config to Grok Build and Claude Desktop.
 
-本机 agent：Cursor / WorkBuddy。
+本机 agent：Grok Build / Claude Desktop。
 """
 
 from __future__ import annotations
@@ -18,8 +18,12 @@ RULE_REPO = Path(__file__).resolve().parent.parent
 CANONICAL_PATH = RULE_REPO / "mcp" / "canonical.json"
 SECRETS_PATH = RULE_REPO / "mcp" / "secrets.local.json"
 
+APP_SUPPORT = HOME / "Library" / "Application Support"
 CURSOR_MCP = HOME / ".cursor" / "mcp.json"
-WORKBUDDY_MCP = HOME / ".workbuddy" / "mcp.json"
+CLAUDE_CONFIGS = (
+    APP_SUPPORT / "Claude" / "claude_desktop_config.json",
+    APP_SUPPORT / "Claude-3p" / "claude_desktop_config.json",
+)
 
 IMPORT_SOURCES = {
     "cursor": CURSOR_MCP,
@@ -45,6 +49,16 @@ def save_json(path: Path, data: dict[str, Any]) -> None:
             f"error: 无权写入 {path}（owner={owner}）。\n"
             f"  修复：sudo chown \"$(whoami)\" \"{path}\""
         )
+
+
+def claude_config_targets() -> list[Path]:
+    """返回已存在的 Claude Desktop 配置；都不存在时创建标准路径。"""
+    existing = [path for path in CLAUDE_CONFIGS if path.parent.is_dir()]
+    if existing:
+        return existing
+    standard = CLAUDE_CONFIGS[0]
+    standard.parent.mkdir(parents=True, exist_ok=True)
+    return [standard]
 
 
 def normalize_server(name: str, server: dict[str, Any]) -> dict[str, Any]:
@@ -153,18 +167,14 @@ def to_cursor(server: dict[str, Any]) -> dict[str, Any]:
     return payload
 
 
-def to_workbuddy(server: dict[str, Any]) -> dict[str, Any]:
-    """WorkBuddy 与 Cursor 同族：`mcpServers` + 显式 type（stdio / http）。"""
+def to_claude_desktop(server: dict[str, Any]) -> dict[str, Any]:
+    """Claude Desktop：stdio 用 command/args，HTTP 用 url/headers。"""
     if server["transport"] == "http":
-        payload: dict[str, Any] = {
-            "type": "http",
-            "url": server["url"],
-        }
+        payload: dict[str, Any] = {"url": server["url"]}
         if server.get("headers"):
             payload["headers"] = server["headers"]
     else:
         payload = {
-            "type": "stdio",
             "command": server["command"],
             "args": server.get("args", []),
         }
@@ -190,18 +200,22 @@ def deploy_cursor(servers: dict[str, Any], options: dict[str, Any], version: int
     print(f"deploy: cursor -> {CURSOR_MCP} ({len(payload['mcpServers'])} server(s))")
 
 
-def deploy_workbuddy(servers: dict[str, Any]) -> None:
-    """合并写入，保留用户在 WorkBuddy 设置页里自己加的 server。"""
-    existing = load_json(WORKBUDDY_MCP) if WORKBUDDY_MCP.exists() else {}
-    current = dict(existing.get("mcpServers") or {})
+def deploy_claude_desktop(servers: dict[str, Any]) -> None:
+    """合并写入 Claude Desktop 配置，保留用户已有项与顶层其它键。"""
+    for config_path in claude_config_targets():
+        existing = load_json(config_path) if config_path.exists() else {}
+        current = dict(existing.get("mcpServers") or {})
 
-    for name, server in servers.items():
-        current[name] = to_workbuddy(server)
+        for name, server in servers.items():
+            current[name] = to_claude_desktop(server)
 
-    payload = {k: v for k, v in existing.items() if k != "mcpServers"}
-    payload["mcpServers"] = current
-    save_json(WORKBUDDY_MCP, payload)
-    print(f"deploy: workbuddy -> {WORKBUDDY_MCP} ({len(servers)} managed; {len(current)} total)")
+        payload = {k: v for k, v in existing.items() if k != "mcpServers"}
+        payload["mcpServers"] = current
+        save_json(config_path, payload)
+        print(
+            f"deploy: claude-desktop -> {config_path} "
+            f"({len(servers)} managed; {len(current)} total)"
+        )
 
 
 def apply_secrets(servers: dict[str, Any]) -> dict[str, Any]:
@@ -232,7 +246,7 @@ def deploy_all(canonical: dict[str, Any]) -> None:
     failures = 0
     for label, deploy in (
         ("cursor", lambda: deploy_cursor(servers, options, version)),
-        ("workbuddy", lambda: deploy_workbuddy(servers)),
+        ("claude-desktop", lambda: deploy_claude_desktop(servers)),
     ):
         try:
             deploy()
@@ -250,7 +264,7 @@ def main() -> int:
         "--import",
         dest="do_import",
         action="store_true",
-        help="Merge MCP servers from Cursor into mcp/canonical.json before deploy",
+        help="Merge MCP servers from Grok Build into mcp/canonical.json before deploy",
     )
     args = parser.parse_args()
 

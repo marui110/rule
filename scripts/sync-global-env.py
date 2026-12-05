@@ -2,11 +2,13 @@
 """Sync Python/Node toolchain env to the agents installed on this machine.
 
 落地位置：
-  - Cursor      ~/Library/Application Support/Cursor/User/settings.json（终端 PATH + python/node）
-  - 登录 shell  ~/.zprofile（GUI 应用 Cursor / WorkBuddy 从登录 shell 继承 PATH）
+  - Grok Build          ~/Library/Application Support/Cursor/User/settings.json（终端 PATH + python/node）
+  - 登录 shell      ~/.zprofile（终端会话的 PATH）
+  - Claude Desktop  ~/Library/Application Support/Claude/claude_desktop_config.json（MCP server 的 env.PATH）
+  - Claude Code     ~/.claude/settings.json（env.PATH）
 
-WorkBuddy 没有可脚本化的 toolchain 配置文件，
-统一依赖登录 shell 的 PATH（GUI 从 launchd 继承，重启应用后生效）。
+Claude Desktop 是 GUI 应用，不读取 ~/.zprofile；
+因此本脚本把 PATH 直接写入 Claude 配置与 ~/.claude/settings.json。
 """
 
 from __future__ import annotations
@@ -23,6 +25,12 @@ CANONICAL_PATH = RULE_REPO / "env" / "canonical.json"
 
 CURSOR_SETTINGS = HOME / "Library/Application Support/Cursor/User/settings.json"
 ZPROFILE = HOME / ".zprofile"
+APP_SUPPORT = HOME / "Library" / "Application Support"
+CLAUDE_CONFIGS = (
+    APP_SUPPORT / "Claude" / "claude_desktop_config.json",
+    APP_SUPPORT / "Claude-3p" / "claude_desktop_config.json",
+)
+CLAUDE_CODE_SETTINGS = HOME / ".claude" / "settings.json"
 
 
 def strip_jsonc(text: str) -> str:
@@ -106,15 +114,46 @@ def deploy_zprofile(canonical: dict[str, Any]) -> None:
     text = text.rstrip()
     text = f"{text}\n\n{block}\n" if text else f"{block}\n"
     ZPROFILE.write_text(text, encoding="utf-8")
-    print(f"deploy: login shell -> {ZPROFILE} (WorkBuddy 继承此 PATH)")
+    print(f"deploy: login shell -> {ZPROFILE} (终端会话的 PATH)")
+
+
+def deploy_claude_env(canonical: dict[str, Any]) -> None:
+    """把 PATH 写进 Claude Desktop 的 MCP server env 与 Claude Code 设置。"""
+    path = canonical["path"]
+    targets = [p for p in CLAUDE_CONFIGS if p.parent.is_dir()]
+    if not targets:
+        standard = CLAUDE_CONFIGS[0]
+        standard.parent.mkdir(parents=True, exist_ok=True)
+        targets = [standard]
+
+    for config_path in targets:
+        data = load_json(config_path)
+        servers = data.get("mcpServers") or {}
+        for server in servers.values():
+            if isinstance(server, dict) and server.get("command"):
+                env = dict(server.get("env") or {})
+                env["PATH"] = path
+                server["env"] = env
+        save_json(config_path, data)
+        print(f"deploy: claude-desktop env -> {config_path} ({len(servers)} server(s))")
+
+    settings = load_json(CLAUDE_CODE_SETTINGS)
+    env = dict(settings.get("env") or {})
+    env["PATH"] = path
+    settings["env"] = env
+    save_json(CLAUDE_CODE_SETTINGS, settings)
+    print(f"deploy: claude-code env -> {CLAUDE_CODE_SETTINGS}")
 
 
 def verify(canonical: dict[str, Any]) -> None:
     py = Path(canonical["python"]["interpreter"])
     node = Path(canonical["node"]["binary"])
+    uv = Path((canonical.get("uv") or {}).get("binary", "/opt/homebrew/bin/uv"))
     missing = [str(p) for p in (py, node) if not p.exists()]
     if missing:
         raise SystemExit(f"error: missing toolchain binaries: {', '.join(missing)}")
+    if not uv.exists():
+        print(f"warning: Homebrew uv not found at {uv}", file=sys.stderr)
 
 
 def main() -> int:
@@ -127,6 +166,7 @@ def main() -> int:
 
     deploy_cursor_settings(canonical)
     deploy_zprofile(canonical)
+    deploy_claude_env(canonical)
 
     print("Done.")
     print(f"  python : {canonical['python']['interpreter']}")

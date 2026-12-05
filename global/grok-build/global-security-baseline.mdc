@@ -45,4 +45,4 @@ alwaysApply: true
 
 ## 审查时
 
-- 用 skill `security-and-hardening` 或 Cursor `review-security`。
+- 用 skill `security-and-hardening` 或 Grok Build `review-security`。

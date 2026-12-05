@@ -17,7 +17,7 @@
 ```
 agent_KB/
 ├── README.md                 # 本文件
-├── hooks.json.snippet        # Cursor 用户 hook 片段
+├── hooks.json.snippet        # Grok Build 用户 hook 片段
 ├── scripts/
 │   ├── hook-project.sh                 # 挂接业务仓（创建完整 AGENTS.md）
 │   ├── cursor-auto-hook-agent-kb.sh    # workspaceOpen / sessionStart 执行体
@@ -40,7 +40,7 @@ rsync -a ~/Documents/我的代码/rule/agent_KB/templates/project-agents.md \
   ~/Documents/我的代码/agent_KB/_templates/project-agents.md
 chmod +x ~/Documents/我的代码/agent_KB/scripts/*.sh
 
-# 3. 安装 Cursor 自动挂接
+# 3. 安装 Grok Build 自动挂接
 ~/Documents/我的代码/agent_KB/scripts/install-cursor-auto-hook.sh
 
 # 4. 回写本仓备份
@@ -61,11 +61,11 @@ rsync -a ~/Documents/我的代码/agent_KB/scripts/ ~/Documents/我的代码/rul
 
 | Agent | 如何拿到本规则 |
 |-------|----------------|
-| Cursor | `global-agent-manifest.mdc` + 用户 hook + 项目 `AGENTS.md` |
-| WorkBuddy | 用户级 `MEMORY.md` 硬规则 + `~/.workbuddy/skills/agent-kb` skill |
+| Grok Build | `global-agent-manifest.mdc` + 用户 hook + 项目 `AGENTS.md` |
+| Claude Desktop | 用户级 `MEMORY.md` 硬规则 + `~/.claude/skills/agent-kb` skill |
 | 任意 Agent | 协议以 `agent_KB/AGENTS.md` 为准（Query 回写、Lint、新项目强制 hook） |
 
-卸载 Cursor 自动挂接：
+卸载 Grok Build 自动挂接：
 
 ```bash
 ~/Documents/我的代码/agent_KB/scripts/install-cursor-auto-hook.sh --uninstall
