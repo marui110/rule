@@ -58,6 +58,17 @@ def load_end_excludes() -> dict[str, set[str]]:
 
 
 END_EXCLUDES: dict[str, set[str]] = {}
+ISOLATED: set[str] = set()
+
+
+def load_isolated() -> set[str]:
+    if not END_SKILL_OVERRIDES.is_file():
+        return set()
+    try:
+        data = json.loads(END_SKILL_OVERRIDES.read_text(encoding="utf-8"))
+    except Exception:
+        return set()
+    return set(data.get("isolated") or [])
 
 
 def load_manifest() -> dict:
@@ -241,8 +252,9 @@ def main() -> int:
     roles = [r.strip() for r in args.roles.split(",") if r.strip()]
     names = collect_names(manifest, roles)
 
-    global END_EXCLUDES
+    global END_EXCLUDES, ISOLATED
     END_EXCLUDES = load_end_excludes()
+    ISOLATED = load_isolated()
 
     print(f"manifest: {MANIFEST}")
     print(f"roles: {', '.join(roles)}")
@@ -263,6 +275,10 @@ def main() -> int:
         names = [n for n in names if n != "global-agent-standards"]
 
     for name in names:
+        if name in ISOLATED:
+            # 主人已裁定隔离：不重建规范链接、不桥接任何端（防 --apply 复活）
+            EXCL_LOG.append(f"isolated-skip {name}")
+            continue
         src = resolve_skill(name)
         if src is None:
             missing.append(name)
