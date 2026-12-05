@@ -41,6 +41,24 @@ ROLE_AGENT_FILES = (
     "presales.md",
 )
 
+# 按端排除表（主人裁定 item30：architecture 按端拆分）。缺失/空 → 行为不变。
+END_SKILL_OVERRIDES = SKILL_ROOT / "roles" / "END_SKILL_OVERRIDES.json"
+END_LABEL = {str(CURSOR_SKILLS): "grok-build", str(CLAUDE_SKILLS): "claude"}
+EXCL_LOG: list[str] = []
+
+
+def load_end_excludes() -> dict[str, set[str]]:
+    if not END_SKILL_OVERRIDES.is_file():
+        return {}
+    try:
+        data = json.loads(END_SKILL_OVERRIDES.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+    return {k: set(v or []) for k, v in (data.get("exclude") or {}).items()}
+
+
+END_EXCLUDES: dict[str, set[str]] = {}
+
 
 def load_manifest() -> dict:
     return json.loads(MANIFEST.read_text(encoding="utf-8"))
@@ -188,6 +206,16 @@ def sync_agents(apply: bool) -> list[str]:
 def bridge_skill(canon: Path, name: str, apply: bool) -> int:
     bridged = 0
     for bridge_root in (CURSOR_SKILLS, CLAUDE_SKILLS):
+        label = END_LABEL.get(str(bridge_root), "")
+        if name in END_EXCLUDES.get(label, set()):
+            # 该端被主人裁定排除此 skill：不桥接；--apply 时清掉已存在的软链
+            link = bridge_root / name
+            if apply and link.is_symlink():
+                link.unlink()
+                EXCL_LOG.append(f"excl-unlink {label}/{name}")
+            else:
+                EXCL_LOG.append(f"excl-skip {label}/{name}")
+            continue
         b = ensure_link(canon, bridge_root / name, apply)
         if b in ("link", "relink"):
             bridged += 1
@@ -212,6 +240,9 @@ def main() -> int:
     manifest = load_manifest()
     roles = [r.strip() for r in args.roles.split(",") if r.strip()]
     names = collect_names(manifest, roles)
+
+    global END_EXCLUDES
+    END_EXCLUDES = load_end_excludes()
 
     print(f"manifest: {MANIFEST}")
     print(f"roles: {', '.join(roles)}")
@@ -250,6 +281,8 @@ def main() -> int:
 
     print()
     print("summary:", actions)
+    if EXCL_LOG:
+        print("end-exclusions applied:", ", ".join(EXCL_LOG))
     if missing:
         print("MISSING:", ", ".join(missing))
         return 2
