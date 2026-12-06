@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "updated": "2026-12-06",
+  "note": "换机恢复用：orca bot create --offer 需人按卡，脚本按本表逐条出命令；SOUL 为 12-06 快照，活体以 ~/.orca/bots 为准",
+  "memory_policy": "各 bot MEMORY.md 由 Orca 管理不入档；规则真相源=agent_KB/memory/2026-12-06-跨agent共同记忆.md",
+  "bots": [
+    {
+      "dir": "bot",
+      "name": "个人助理",
+      "agent": "claude",
+      "avatar": "mascot:M1",
+      "role": "调度方/查库/跟进/落地；不设技能绑定",
+      "soul": "个人助理/SOUL.md"
+    },
+    {
+      "dir": "bot-2",
+      "name": "产品经理",
+      "agent": "claude",
+      "avatar": "mascot:G1",
+      "role": "需求/PRD；绑 product 组",
+      "soul": "产品经理/SOUL.md"
+    },
+    {
+      "dir": "bot-3",
+      "name": "解决方案",
+      "agent": "claude",
+      "avatar": "mascot:H2",
+      "role": "方案/标书/上会；绑 presales 组",
+      "soul": "解决方案/SOUL.md"
+    },
+    {
+      "dir": "ux",
+      "name": "UX设计师",
+      "agent": "claude",
+      "avatar": "mascot:A1",
+      "role": "界面评审/版式；绑 design 组",
+      "soul": "UX设计师/SOUL.md"
+    },
+    {
+      "dir": "bot-4",
+      "name": "架构师",
+      "agent": "cursor",
+      "avatar": "mascot:D1",
+      "role": "架构/选型；dev 组+senior-architect 系",
+      "soul": "架构师/SOUL.md"
+    },
+    {
+      "dir": "bot-5",
+      "name": "前端开发",
+      "agent": "cursor",
+      "avatar": "mascot:L2",
+      "role": "前端施工=Grok Build 应用内 agent(cursor-agent headless)",
+      "soul": "前端开发/SOUL.md"
+    },
+    {
+      "dir": "bot-6",
+      "name": "服务端开发",
+      "agent": "cursor",
+      "avatar": "mascot:F1",
+      "role": "后端施工同上",
+      "soul": "服务端开发/SOUL.md"
+    },
+    {
+      "dir": "bot-7",
+      "name": "测试",
+      "agent": "claude",
+      "avatar": "mascot:G1",
+      "role": "测试/验收；绑 test 组+评测三纪律",
+      "soul": "测试/SOUL.md"
+    }
+  ]
+}
