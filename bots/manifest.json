@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-06",
+  "updated": "2026-12-07",
   "note": "换机恢复用：orca bot create --offer 需人按卡，脚本按本表逐条出命令；SOUL 为 12-06 快照，活体以 ~/.orca/bots 为准",
   "memory_policy": "各 bot MEMORY.md 由 Orca 管理不入档；规则真相源=agent_KB/memory/2026-12-06-跨agent共同记忆.md",
   "bots": [
@@ -67,6 +67,13 @@
       "avatar": "mascot:G1",
       "role": "测试/验收；绑 test 组+评测三纪律",
       "soul": "测试/SOUL.md"
+    },
+    {
+      "dir": "bot-8",
+      "name": "营销市场",
+      "agent": "claude",
+      "soul": "营销市场/SOUL.md",
+      "role": "营销/SEO/投放/渠道；优先 claude-seo（单一入口）+ presales 组"
     }
   ]
 }
