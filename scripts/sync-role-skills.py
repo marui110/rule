@@ -23,10 +23,10 @@ SKILL_ROOT = Path(os.environ.get("SKILL_ROOT", "/Users/rui/Documents/我的代�
 RULE_ROOT = Path(os.environ.get("RULE_ROOT", "/Users/rui/Documents/我的代码/rule"))
 MANIFEST = SKILL_ROOT / "roles" / "ROLE_SKILL_SETS.json"
 CANONICAL = HOME / ".agents" / "skills"
-CURSOR_SKILLS = HOME / ".cursor" / "skills"
+GROK_BUILD_SKILLS = HOME / ".cursor" / "skills"
 CLAUDE_SKILLS = HOME / ".claude" / "skills"
 CLAUDE_MD = HOME / ".claude" / "CLAUDE.md"
-CURSOR_AGENTS = HOME / ".cursor" / "agents"
+GROK_BUILD_AGENTS = HOME / ".cursor" / "agents"
 RULE_AGENTS = RULE_ROOT / "agents"
 
 CLAUDE_RULES_START = "# >>> claude-desktop agent rules >>>"
@@ -43,7 +43,7 @@ ROLE_AGENT_FILES = (
 
 # 按端排除表（主人裁定 item30：architecture 按端拆分）。缺失/空 → 行为不变。
 END_SKILL_OVERRIDES = SKILL_ROOT / "roles" / "END_SKILL_OVERRIDES.json"
-END_LABEL = {str(CURSOR_SKILLS): "grok-build", str(CLAUDE_SKILLS): "claude"}
+END_LABEL = {str(GROK_BUILD_SKILLS): "grok-build", str(CLAUDE_SKILLS): "claude"}
 EXCL_LOG: list[str] = []
 
 
@@ -199,10 +199,10 @@ def collect_names(manifest: dict, roles: list[str]) -> list[str]:
 def sync_agents(apply: bool) -> list[str]:
     logs: list[str] = []
     if apply:
-        CURSOR_AGENTS.mkdir(parents=True, exist_ok=True)
+        GROK_BUILD_AGENTS.mkdir(parents=True, exist_ok=True)
     for name in ROLE_AGENT_FILES:
         src = RULE_AGENTS / name
-        dst = CURSOR_AGENTS / name
+        dst = GROK_BUILD_AGENTS / name
         if not src.is_file():
             logs.append(f"agent missing: {src}")
             continue
@@ -216,7 +216,7 @@ def sync_agents(apply: bool) -> list[str]:
 
 def bridge_skill(canon: Path, name: str, apply: bool) -> int:
     bridged = 0
-    for bridge_root in (CURSOR_SKILLS, CLAUDE_SKILLS):
+    for bridge_root in (GROK_BUILD_SKILLS, CLAUDE_SKILLS):
         label = END_LABEL.get(str(bridge_root), "")
         if name in END_EXCLUDES.get(label, set()):
             # 该端被主人裁定排除此 skill：不桥接；--apply 时清掉已存在的软链

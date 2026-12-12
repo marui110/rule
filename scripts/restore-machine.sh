@@ -36,12 +36,17 @@ for b in json.load(open(sys.argv[1]))['bots']:
     print(f"  orca bot create --offer --name '{b['name']}' --agent {b['agent']}   # SOUL 用 bots/{b['name']}/SOUL.md 覆盖")
 PY
 
-say "7. 人工清单"
+say "7. bot 技能装载（主副本 rule/skills → 各 bot skills/ + .claude/.agents 软链；须在 bot 建好后跑）"
+run "python3 '$RULE/scripts/restore-bot-skills.py' $D"
+
+say "8. 人工清单"
 cat <<'MAN'
-  [ ] sudo ln -sfn "/Applications/Grok Build.app/Contents/Resources/app/bin/code" /usr/local/bin/code
+  [ ] sudo ln -sfn "/Applications/Grok Build.app/Contents/Resources/app/bin/grok-build" /usr/local/bin/grok-build
+  [ ] sudo ln -sfn "/Applications/Grok Build.app/Contents/Resources/app/bin/code" /usr/local/bin/code   # 兼容旧命令名
   [ ] cursor-agent login；claude /login；Orca 登录；gh auth login
-  [ ] CC Switch 内填供应商 key（见 rule/bots/credentials.md 表）
+  [ ] CC Switch 内填供应商 key（见 rule/bots/credentials.md 表）；新版密钥落点在 ~/.grok/build-desktop/byok.json
   [ ] 按上面输出的命令逐张按 Create 建 bot，再把 bots/<名>/SOUL.md 复制进 ~/.orca/bots/<目录>/
   [ ] 联通资料：整目录从原机/网盘搬到 ~/Documents/联通资料 后跑 kb-external-scan.py scan
 MAN
-echo "完成。校验：九 bot SOUL 在位、mcp 计数=5、kb-retrieve 冒烟一问、skill-audit 无新漂移。"
+N=$(python3 -c "import json;print(len(json.load(open('$RULE/bots/manifest.json'))['bots']))")
+echo "完成。校验：$N bot SOUL 在位、各 bot skills 数＝skill-sets.json 条目数、mcp 计数按 canonical、kb-retrieve 冒烟一问、skill-audit 无新漂移。"

@@ -4,7 +4,11 @@
     "interpreter": "/Users/rui/.local/bin/python3",
     "binDir": "/Users/rui/.local/bin",
     "manager": "uv",
-    "version": "3.15.0"
+    "version": "3.13.18"
+  },
+  "uv": {
+    "binary": "/opt/homebrew/bin/uv",
+    "manager": "homebrew"
   },
   "node": {
     "binary": "/opt/homebrew/bin/node",
@@ -14,7 +18,7 @@
   "terminalEnvOsx": {
     "PATH": "/Users/rui/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
   },
-  "cursorKeys": {
+  "grokBuildKeys": {
     "python.defaultInterpreterPath": "/Users/rui/.local/bin/python3",
     "typescript.tsserver.nodePath": "/opt/homebrew/bin/node",
     "npm.nodePath": "/opt/homebrew/bin/node"

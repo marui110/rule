@@ -23,7 +23,7 @@ HOME = Path.home()
 RULE_REPO = Path(__file__).resolve().parent.parent
 CANONICAL_PATH = RULE_REPO / "env" / "canonical.json"
 
-CURSOR_SETTINGS = HOME / "Library/Application Support/Cursor/User/settings.json"
+GROK_BUILD_SETTINGS = HOME / "Library/Application Support/Cursor/User/settings.json"
 ZPROFILE = HOME / ".zprofile"
 APP_SUPPORT = HOME / "Library" / "Application Support"
 CLAUDE_CONFIGS = (
@@ -81,12 +81,12 @@ def save_json(path: Path, data: dict[str, Any]) -> None:
         handle.write("\n")
 
 
-def deploy_cursor_settings(canonical: dict[str, Any]) -> None:
-    settings = load_json(CURSOR_SETTINGS)
+def deploy_grok_build_settings(canonical: dict[str, Any]) -> None:
+    settings = load_json(GROK_BUILD_SETTINGS)
     settings["terminal.integrated.env.osx"] = dict(canonical["terminalEnvOsx"])
-    settings.update(canonical["cursorKeys"])
-    save_json(CURSOR_SETTINGS, settings)
-    print(f"deploy: cursor -> {CURSOR_SETTINGS} (terminal PATH + toolchain keys)")
+    settings.update(canonical["grokBuildKeys"])
+    save_json(GROK_BUILD_SETTINGS, settings)
+    print(f"deploy: grok-build -> {GROK_BUILD_SETTINGS} (terminal PATH + toolchain keys)")
 
 
 def deploy_zprofile(canonical: dict[str, Any]) -> None:
@@ -164,7 +164,7 @@ def main() -> int:
 
     verify(canonical)
 
-    deploy_cursor_settings(canonical)
+    deploy_grok_build_settings(canonical)
     deploy_zprofile(canonical)
     deploy_claude_env(canonical)
 

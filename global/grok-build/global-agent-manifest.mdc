@@ -52,6 +52,8 @@ ln -sfn ~/.agents/skills/<name> ~/.cursor/skills/<name>           # 新 skill �
 | `saas-tenant-membership` | 租户成员关系 |
 | `evolve-skills` | 全局 skill 自进化（纠正 / 踩坑写回） |
 | `full-delivery-no-shortcuts` | 1:1 / 100% 任务禁 stub、禁半成品冒充完成 |
+
+回答标准五规（事实 / MLA / 句式 / 拆解 / 具体度）：`global-answer-standards.mdc`（正文 `rule/agents/global-answer-standards.md`）。
 | `prod-error-layered-triage` | 生产报错四层分流（缓存/env/数据/构建） |
 | `runtime-config-source-of-truth` | 运行时配置真相来源 + 多环境实例级覆盖 |
 | `encrypted-credential-cross-env-migration` | 加密凭据跨库迁移四步套路 |

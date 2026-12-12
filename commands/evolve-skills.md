@@ -11,7 +11,7 @@
 ```bash
 # 改的是 ~/.agents/skills 里的 skill → 补 symlink 即可
 ln -sfn ~/.agents/skills/<name> ~/.cursor/skills/<name>
-ln -sfn ~/.agents/skills/<name> ~/.workbuddy/skills/<name>
+ln -sfn ~/.agents/skills/<name> ~/.claude/skills/<name>
 ```
 
 4. 用 3 条以内 bullet 向用户说明：触发场景、改了哪个 skill、为何改

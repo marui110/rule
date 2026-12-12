@@ -1,7 +1,7 @@
 {
-  "version": 1,
-  "updated": "2026-12-07",
-  "note": "换机恢复用：orca bot create --offer 需人按卡，脚本按本表逐条出命令；SOUL 为 12-06 快照，活体以 ~/.orca/bots 为准",
+  "version": 2,
+  "updated": "2026-12-12",
+  "note": "换机恢复用：SOUL 与 skills 均为 12-12 快照，活体以 ~/.orca/bots 为准；技能主副本在 rule/skills/，每 bot 装载清单见 bots/skill-sets.json",
   "memory_policy": "各 bot MEMORY.md 由 Orca 管理不入档；规则真相源=agent_KB/memory/2026-12-06-跨agent共同记忆.md",
   "bots": [
     {
@@ -74,6 +74,31 @@
       "agent": "claude",
       "soul": "营销市场/SOUL.md",
       "role": "营销/SEO/投放/渠道；优先 claude-seo（单一入口）+ presales 组"
+    },
+    {
+      "dir": "bot-10",
+      "name": "知识库管理员",
+      "agent": "claude",
+      "avatar": "mascot:N1",
+      "role": "agent_KB 蒸馏、台账刷新、lint 与晋升",
+      "soul": "知识库管理员/SOUL.md"
+    },
+    {
+      "dir": "bot-11",
+      "name": "材料审查官",
+      "agent": "claude",
+      "avatar": "mascot:N1",
+      "role": "出稿前独立审查：数字自洽、口径、体例、专有名词",
+      "soul": "材料审查官/SOUL.md"
+    },
+    {
+      "dir": "bot-9",
+      "name": "公文秘书",
+      "agent": "claude",
+      "avatar": "mascot:N1",
+      "role": "汇报材料/内部PPT/台账；公文范式与领导汇报文风",
+      "soul": "公文秘书/SOUL.md"
     }
-  ]
+  ],
+  "skills_backup": "rule/skills/（主副本）+ bots/skill-sets.json（对口装载矩阵）；恢复后需在 .claude/skills 与 .agents/skills 建软链"
 }

@@ -19,14 +19,14 @@ CANONICAL_PATH = RULE_REPO / "mcp" / "canonical.json"
 SECRETS_PATH = RULE_REPO / "mcp" / "secrets.local.json"
 
 APP_SUPPORT = HOME / "Library" / "Application Support"
-CURSOR_MCP = HOME / ".cursor" / "mcp.json"
+GROK_BUILD_MCP = HOME / ".cursor" / "mcp.json"
 CLAUDE_CONFIGS = (
     APP_SUPPORT / "Claude" / "claude_desktop_config.json",
     APP_SUPPORT / "Claude-3p" / "claude_desktop_config.json",
 )
 
 IMPORT_SOURCES = {
-    "cursor": CURSOR_MCP,
+    "grok-build": GROK_BUILD_MCP,
 }
 
 
@@ -150,7 +150,7 @@ def import_sources() -> dict[str, Any]:
     return canonical
 
 
-def to_cursor(server: dict[str, Any]) -> dict[str, Any]:
+def to_grok_build(server: dict[str, Any]) -> dict[str, Any]:
     if server["transport"] == "http":
         payload: dict[str, Any] = {"url": server["url"]}
     else:
@@ -187,17 +187,17 @@ def to_claude_desktop(server: dict[str, Any]) -> dict[str, Any]:
     return payload
 
 
-def deploy_cursor(servers: dict[str, Any], options: dict[str, Any], version: int) -> None:
+def deploy_grok_build(servers: dict[str, Any], options: dict[str, Any], version: int) -> None:
     payload = {
         "version": version,
         "options": options,
         "mcpServers": {
-            name: to_cursor(server)
+            name: to_grok_build(server)
             for name, server in servers.items()
         }
     }
-    save_json(CURSOR_MCP, payload)
-    print(f"deploy: cursor -> {CURSOR_MCP} ({len(payload['mcpServers'])} server(s))")
+    save_json(GROK_BUILD_MCP, payload)
+    print(f"deploy: grok-build -> {GROK_BUILD_MCP} ({len(payload['mcpServers'])} server(s))")
 
 
 def deploy_claude_desktop(servers: dict[str, Any]) -> None:
@@ -245,7 +245,7 @@ def deploy_all(canonical: dict[str, Any]) -> None:
     servers = apply_secrets(servers)
     failures = 0
     for label, deploy in (
-        ("cursor", lambda: deploy_cursor(servers, options, version)),
+        ("grok-build", lambda: deploy_grok_build(servers, options, version)),
         ("claude-desktop", lambda: deploy_claude_desktop(servers)),
     ):
         try:

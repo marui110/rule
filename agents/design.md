@@ -47,6 +47,8 @@ model: inherit
 - `framer-motion-patterns`
 - `modern-web-guidance`
 - `baseline-status`
+- `google-design-md`
+- `gemini-frontend-design`
 
 权威场景表（跨角色）：`/Users/rui/Documents/我的代码/skill/SKILL_ROUTER.md`  
 角色 skill 清单：`/Users/rui/Documents/我的代码/skill/roles/ROLE_SKILL_SETS.json`  
