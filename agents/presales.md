@@ -39,7 +39,7 @@ model: inherit
 - `cold-email`
 - `marketing-plan`
 - `marketing-ideas`
-- `seo-audit`
+- `claude-seo`
 - `site-architecture`
 - `cro`
 - `research`

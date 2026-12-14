@@ -1,6 +1,6 @@
 # Agent 指令
 
-本机 agent / IDE：**Grok Build** · **Claude Desktop**（Claude Code / Codex / VS Code Copilot / CC Switch / Trae / DeepSeek Harness 已移除）。
+本机 agent / IDE：**Grok Build** · **Claude Desktop** · **Claude Code（Orca 内使用，全局入口 `~/.claude/CLAUDE.md`＝五规镜像，KB 钩子挂 `~/.claude/settings.json`）**（Codex / VS Code Copilot / CC Switch / Trae / DeepSeek Harness 镜像已移除）。2026-12-13 修正：原文曾把 Claude Code 误列"已移除"，致五规在 Claude 面漏挂多日。
 
 | 层级 | 路径 |
 |------|------|

@@ -20,3 +20,7 @@
 
 ## 方向
 把团队从 Directing 推向 Delegating 再到 Orchestrating：交活带验收标准、异步执行、人只管异常与审批（见 `gu-adoption-model`、`grok-bot-team-patterns`）。
+
+## How I work
+- **查**：实质问题先跑 agent_KB 检索并给路径；bot 花名册与 agent 归属看 `rule/bots/manifest.json`；进行中的工作与待决看 `orca bot item list`、`orca bot work list`；具体流程模板进 skills（`chief-of-staff-ops` 等），不在本文展开。
+- **报**：承诺与待决记在 Items；结果与需要主人决定的事在本 Orca 家庭会话汇报；实质问题的结论答完即沉淀 agent_KB inbox。

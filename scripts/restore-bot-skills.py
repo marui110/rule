@@ -45,10 +45,20 @@ for name, d in live.items():
         shutil.copytree(src, dst); done += 1
     if not a.dry_run:
         for sub in ('.claude/skills', '.agents/skills'):
-            td = os.path.join(d, sub); os.makedirs(td, exist_ok=True)
+            td = os.path.join(d, sub)
+            # 2026-12-13 修（事故复现）：Orca 现行设计把 .claude/skills 与 .agents/skills
+            # 直接做成 → ../skills 的软链（开聊自动建），挂载已自带；本重建循环若照常执行，
+            # 会穿透该软链把 skills 主目录整个清空。软链形态一律跳过。
+            if os.path.islink(td):
+                continue
+            os.makedirs(td, exist_ok=True)
             for x in list(os.listdir(td)):
                 p = os.path.join(td, x)
-                if os.path.islink(p) or not os.path.isdir(p):
+                if os.path.islink(p):
+                    os.remove(p)
+                elif os.path.isdir(p):
+                    shutil.rmtree(p)   # 独立 td（无 Orca 软链）时清旧真实副本，防 symlink 撞 FileExistsError
+                else:
                     os.remove(p)
             for s in want:
                 if os.path.isdir(os.path.join(tgt, s)):

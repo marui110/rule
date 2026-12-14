@@ -39,7 +39,6 @@ model: inherit
 - `debugging-and-error-recovery`
 - `investigate-first`
 - `gstack`
-- `codex-security`
 - `security-review`
 
 权威场景表（跨角色）：`/Users/rui/Documents/我的代码/skill/SKILL_ROUTER.md`  

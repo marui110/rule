@@ -55,7 +55,7 @@ model: inherit
 - `source-driven-development`
 - `doubt-driven-development`
 - `architecture-patterns`
-- `api-design-principles`
+- `api-and-interface-design`
 - `auth-implementation-patterns`
 - `saga-orchestration`
 - `database-schema-designer`
@@ -63,7 +63,6 @@ model: inherit
 - `gstack`
 - `modern-web-guidance`
 - `chrome-extensions`
-- `codex-security`
 - `security-review`
 - `baseline-status`
 
