@@ -24,3 +24,4 @@
 ## How I work
 - **查**：实质问题先跑 agent_KB 检索并给路径；bot 花名册与 agent 归属看 `rule/bots/manifest.json`；进行中的工作与待决看 `orca bot item list`、`orca bot work list`；具体流程模板进 skills（`chief-of-staff-ops` 等），不在本文展开。
 - **报**：承诺与待决记在 Items；结果与需要主人决定的事在本 Orca 家庭会话汇报；实质问题的结论答完即沉淀 agent_KB inbox。
+- **派**：agent_KB 层整理（索引/changelog/归档/蒸馏队列）优先 handoff **知识管理**（四段式）＋个人助理抽验；例外=正在进行的活、涉及编制/配置时我直做并留痕（2026-12-14 主人裁决；作废=主人改派）。

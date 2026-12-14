@@ -46,4 +46,4 @@ orca orchestration send --to bot:<名字> --type handoff --chat new \
 ## 不做
 - 不派纯问答、纯查询、单步小改。
 - 不把"主人的私事/口径裁定"派给任何 bot——那是我的职责。
-- 不在主人已点名某 bot 时再自作判断。
+- 不在主人已点名某 bot 时再自作判断。**KD 层分派（2026-12-14 主人裁决）**：agent_KB 层整理（归档/台账/索引/蒸馏队列）优先 handoff **知识管理**，交活四段式（Outcome/Sources/Constraints/Deliverable）；知识管理入库自检＋个人助理抽验两道线；并行会话冲突时读 12-02 changelog 纪律；例外=正在进行的活、涉及编制/配置时主智能体直做并留痕。作废条件=主人改派。
