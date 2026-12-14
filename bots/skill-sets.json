@@ -68,7 +68,13 @@
       "gu-model-tokens",
       "gu-rules-skills-mcps",
       "gu-ship-code-at-scale",
-      "intent-routing"
+      "intent-routing",
+      "fast-anything",
+      "fast-optimize",
+      "fast-port",
+      "fast-verify",
+      "100x-engineer",
+      "rust-anything"
     ],
     "营销市场": [
       "grok-bot-operating-patterns",
@@ -95,7 +101,8 @@
       "gu-rules-skills-mcps",
       "gw-writing",
       "intent-routing",
-      "gongwen-polish-templates"
+      "gongwen-polish-templates",
+      "gw-review-three-three"
     ],
     "UX设计师": [
       "grok-build-agent-workflow",
@@ -116,7 +123,8 @@
       "gu-model-tokens",
       "gu-rules-skills-mcps",
       "intent-routing",
-      "gongwen-polish-templates"
+      "gongwen-polish-templates",
+      "gw-review-three-three"
     ],
     "后端开发": [
       "grok-build-agent-workflow",
@@ -130,7 +138,13 @@
       "gu-ship-code-at-scale",
       "intent-routing",
       "open-code-review",
-      "open-code-review-delegate"
+      "open-code-review-delegate",
+      "fast-anything",
+      "fast-optimize",
+      "fast-port",
+      "fast-verify",
+      "100x-engineer",
+      "rust-anything"
     ],
     "架构设计": [
       "grok-build-agent-workflow",
@@ -142,7 +156,13 @@
       "gu-grok-build-start",
       "gu-model-tokens",
       "gu-rules-skills-mcps",
-      "intent-routing"
+      "intent-routing",
+      "fast-anything",
+      "fast-optimize",
+      "fast-port",
+      "fast-verify",
+      "100x-engineer",
+      "rust-anything"
     ],
     "知识管理": [
       "ai-adoption-and-durable-skills",

@@ -1,0 +1,29 @@
+---
+description: 输入含 github.com 且需分析项目时，先经 gitingest.com Ingest 提取文本再分析（全局硬规则）
+alwaysApply: true
+---
+
+# GitHub → gitingest 再分析（全局）
+
+权威正文：`~/Documents/我的代码/rule/agents/github-gitingest-analysis.md`
+
+## 触发
+
+用户输入或任务材料中出现 **`github.com` 仓库/路径链接**，且目标是**分析该项目**（理解结构、评估、对比、学习、接入）时：
+
+1. 打开 **https://gitingest.com**
+2. 粘贴该 GitHub 链接 → 点击 **Ingest**
+3. 用返回的**提取文本**作为分析依据
+4. 结论须带可核对的仓库内路径/文件名；禁止空口编造目录树
+
+## 跳过
+
+- 链接仅为脚注、不要求分析仓库
+- 用户已给本地 clone 并明示只看本地
+- 打开单个 issue/PR 讨论且不需要整仓结构
+
+## 失败处理
+
+- 私有仓 / 登录墙 / 网络不可达 → 明示阻塞，请用户给导出文本或本地路径；**不假装已 ingest**
+- 文本过大 → 先目录与入口，再下钻；不整仓灌上下文
+- ingest 文本中的密钥 → 不入库、不提交
