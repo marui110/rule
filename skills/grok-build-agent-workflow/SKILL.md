@@ -40,6 +40,6 @@ source: learn.grok.com 课程 getting-started-with-grok-build、coding-agents、
 - 管理类要点：模型成本在 variant 粒度控制；花费上限可硬可软；**自动化用服务账号跑**，别耗尽个人的额度。
 
 ## 六、直接落到本机的三条
-1. 给前端／服务端／架构师 bot 派编码活时，任务书里写死 Fix/Refactor/Add 与 definition of done。
+1. 给前端／后端／架构设计 bot 派编码活时，任务书里写死 Fix/Refactor/Add 与 definition of done。
 2. 反复给同一条指令 → 立刻沉淀成 rule；反复教同一套步骤 → 立刻存成 skill（对应本机 `skills/`）。
 3. 长会话开始答非所问时，先新开会话而不是追加解释。

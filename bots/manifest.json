@@ -37,15 +37,15 @@
       "soul": "UX设计师/SOUL.md"
     },
     {
-      "dir": "bot-4",
-      "name": "架构师",
+      "dir": "bot-9",
+      "name": "架构设计",
       "agent": "cursor",
       "avatar": "mascot:D1",
       "role": "架构/选型；dev 组+senior-architect 系",
-      "soul": "架构师/SOUL.md"
+      "soul": "架构设计/SOUL.md"
     },
     {
-      "dir": "bot-5",
+      "dir": "bot-10",
       "name": "前端开发",
       "agent": "cursor",
       "avatar": "mascot:L2",
@@ -53,46 +53,46 @@
       "soul": "前端开发/SOUL.md"
     },
     {
-      "dir": "bot-6",
-      "name": "服务端开发",
+      "dir": "bot-11",
+      "name": "后端开发",
       "agent": "cursor",
       "avatar": "mascot:F1",
       "role": "后端施工同上",
-      "soul": "服务端开发/SOUL.md"
+      "soul": "后端开发/SOUL.md"
     },
     {
-      "dir": "bot-7",
-      "name": "测试",
+      "dir": "bot-4",
+      "name": "系统测试",
       "agent": "claude",
       "avatar": "mascot:G1",
       "role": "测试/验收；绑 test 组+评测三纪律",
-      "soul": "测试/SOUL.md"
+      "soul": "系统测试/SOUL.md"
     },
     {
-      "dir": "bot-8",
+      "dir": "bot-5",
       "name": "营销市场",
       "agent": "claude",
       "soul": "营销市场/SOUL.md",
       "role": "营销/SEO/投放/渠道；优先 claude-seo（单一入口）+ presales 组"
     },
     {
-      "dir": "bot-10",
-      "name": "知识库管理员",
+      "dir": "bot-6",
+      "name": "知识管理",
       "agent": "claude",
       "avatar": "mascot:N1",
       "role": "agent_KB 蒸馏、台账刷新、lint 与晋升",
-      "soul": "知识库管理员/SOUL.md"
+      "soul": "知识管理/SOUL.md"
     },
     {
-      "dir": "bot-11",
-      "name": "材料审查官",
+      "dir": "bot-7",
+      "name": "材料审查",
       "agent": "claude",
       "avatar": "mascot:N1",
       "role": "出稿前独立审查：数字自洽、口径、体例、专有名词",
-      "soul": "材料审查官/SOUL.md"
+      "soul": "材料审查/SOUL.md"
     },
     {
-      "dir": "bot-9",
+      "dir": "bot-8",
       "name": "公文秘书",
       "agent": "claude",
       "avatar": "mascot:N1",
