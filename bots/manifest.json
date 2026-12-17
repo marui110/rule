@@ -76,14 +76,6 @@
       "role": "营销/SEO/投放/渠道；优先 claude-seo（单一入口）+ presales 组"
     },
     {
-      "dir": "bot-6",
-      "name": "知识管理",
-      "agent": "claude",
-      "avatar": "mascot:N1",
-      "role": "agent_KB 蒸馏、台账刷新、lint 与晋升",
-      "soul": "知识管理/SOUL.md"
-    },
-    {
       "dir": "bot-7",
       "name": "材料审查",
       "agent": "claude",
