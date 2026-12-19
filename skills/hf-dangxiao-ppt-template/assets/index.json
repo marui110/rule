@@ -1,0 +1,14 @@
+{
+ "template": "template.pptx",
+ "assets": [
+  {"file": "template.pptx", "role": "母模板(唯一生成基底)", "source": "原文件整体", "brand": true, "reusable": "必须", "sha256": "1738e73b461eb869bb9c8ce6534f2a6fd949e30731639c5a479a640a93fa963a", "size": 52720707},
+  {"file": "logo_lockup_content.png", "role": "联通品牌组合标(内容页右上/封面/收束)", "source": "ppt/media/image4.png", "brand": true, "reusable": true, "used_by": ["slideLayout15/25 rId3", "slide1", "slide50"], "crop": "forbidden", "aspect": "4.19:1"},
+  {"file": "logo_lockup_alt.png", "role": "品牌组合标变体(slideLayout24 右上)", "source": "ppt/media/image5.png", "brand": true, "reusable": true, "crop": "forbidden"},
+  {"file": "header_band.jpeg", "role": "页眉红色细带(L15/24/25)", "source": "ppt/media/image1.jpeg", "brand": true, "reusable": false, "note": "已固化在版式内, 生成时不单独放置"}
+ ],
+ "in_template_only": {
+  "note": "模板内其余 168 个媒体部件(截图/插图/19个mp4)随页面整体复制可用, 单独挪用须先登记到这里",
+  "media_ext_counts": {"png": 124, "jpeg": 19, "mp4": 19, "svg": 8, "emf": 1, "wdp": 1}
+ },
+ "logo_detection_rule": "排除面积>60%画布的背景图; 取母版>版式>页面中离角最近者 → 命中 slideLayout15/24/25 图片3(右上角, 面积3.1%) 与 slide1/50 图片3/1(右上角); image1.jpeg 为 100%宽×3.8%高装饰带, 判为背景带非Logo"
+}

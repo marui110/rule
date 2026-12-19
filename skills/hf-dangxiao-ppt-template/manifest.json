@@ -1,0 +1,21 @@
+{
+ "skill": "hf-dangxiao-ppt-template",
+ "purpose": "海锋总党校中青班培训材料版式 — 售前方案/上会 PPT 生成模板",
+ "template_file": "assets/template.pptx",
+ "template_sha256": "1738e73b461eb869bb9c8ce6534f2a6fd949e30731639c5a479a640a93fa963a",
+ "template_size_bytes": 52720707,
+ "source_path": "/Users/rui/Documents/联通资料/方案库/教育/海锋总党校中青班培训材料0529v7.pptx",
+ "canvas": {"w_emu": 12192000, "h_emu": 6858000, "ratio": "16:9"},
+ "counts": {"slides": 55, "layouts": 30, "masters": 5, "notes": 50, "media": 172, "videos": 19, "tables": 10, "smartart": 0, "native_charts": 0},
+ "layout_hashes": {"slideLayout1.xml": "538ba59c9cdfa5d8", "slideLayout2.xml": "1711d3dbde154cf7", "slideLayout3.xml": "364c998fa1d07c08", "slideLayout4.xml": "c55d208d50e6a65f", "slideLayout5.xml": "d8de9323336e593a", "slideLayout6.xml": "be0ade8ca8433105", "slideLayout7.xml": "e62a36d63f89cc2c", "slideLayout8.xml": "0ed892e7e045c782", "slideLayout9.xml": "5b2b3f5f64c0e465", "slideLayout10.xml": "4e34a3a756cadea2", "slideLayout11.xml": "07896181cc192251", "slideLayout12.xml": "aea77a8a765a7f9e", "slideLayout13.xml": "e04fa14d1cc60fb7", "slideLayout14.xml": "2bc6fb8000453432", "slideLayout15.xml": "0d22a7503df8ca1e", "slideLayout16.xml": "57b1851c4595cba6", "slideLayout17.xml": "41411c2764ee472e", "slideLayout18.xml": "48d1f3a4f5768659", "slideLayout19.xml": "fd9e10fccfcbec17", "slideLayout20.xml": "fdaa63f6011e6979", "slideLayout21.xml": "cf32e2f0938d604f", "slideLayout22.xml": "57b1851c4595cba6", "slideLayout23.xml": "41411c2764ee472e", "slideLayout24.xml": "d807bb0f52fb03a7", "slideLayout25.xml": "0d22a7503df8ca1e", "slideLayout26.xml": "57b1851c4595cba6", "slideLayout27.xml": "41411c2764ee472e", "slideLayout28.xml": "48d1f3a4f5768659", "slideLayout29.xml": "fd9e10fccfcbec17", "slideLayout30.xml": "fdaa63f6011e6979"},
+ "layout_families_used": {"cover": "slideLayout1", "toc_or_blank": "slideLayout14", "content_workhorse": "slideLayout15 (≡25; 24 为近亲带alt-logo)", "closing": "slideLayout22"},
+ "components": ["components/cover_page.yaml", "components/toc_page.yaml", "components/title_band.yaml", "components/lead_text.yaml", "components/card_chip.yaml", "components/table_grid.yaml", "components/closing_page.yaml"],
+ "assets_index": "assets/index.json",
+ "untouchables": "assets/untouchables.json",
+ "evidence": "reports/evidence.json",
+ "behavior_index": "examples/behavior-index.yaml",
+ "generator_entry": "generate.py",
+ "gate_entry": "validate.py",
+ "runtime": {"python": "3.13 venv /Users/rui/.orca/tools/ppt-venv (lxml 必需)", "bootstrap": "python3 -m venv ~/.orca/tools/ppt-venv && ~/.orca/tools/ppt-venv/bin/pip install python-pptx lxml"},
+ "plan_schema": {"slides": [{"from": "模板页序(1-55)", "delete": "形状名 regex 列表", "set": [{"slot": "title_band|lead_text"}], "notes": "讲稿(该页需有备注部件)"}]}
+}

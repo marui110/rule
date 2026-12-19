@@ -1,0 +1,8 @@
+id: closing_page
+source_example: slide50
+struct: textbox (L22 空白版式, 仅页码占位符)
+geometry:
+  statement: {emu: [459740, 2115820, 11272520, 2676525], text: {sz: [44, 40], b: true, color: "#C00000"}, role: 主金句44pt + 副句40pt}
+  logo: {emu: [7558405, 452120, 4368800, 1043305], asset: logo_lockup_content.png}
+  pageflag: {name: AutoShape 22, geom: octagon, emu: [11453496, 6400800, 738505, 457200], text: {sz: 11}}
+rule: 收束页文字为对仗金句, 不用列表; ≤2句, 主句≤24字

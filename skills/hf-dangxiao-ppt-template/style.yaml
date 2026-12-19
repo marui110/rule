@@ -1,0 +1,126 @@
+# hf-dangxiao-ppt-template · style.yaml
+# 蒸馏源: /Users/rui/Documents/联通资料/方案库/教育/海锋总党校中青班培训材料0529v7.pptx
+# sha256: 1738e73b461eb869bb9c8ce6534f2a6fd949e30731639c5a479a640a93fa963a
+# 单位: EMU 为主; n = 归一化 (x/12192000, y/6858000); 1in=914400EMU
+canvas:
+  w_emu: 12192000
+  h_emu: 6858000
+  ratio: 1.7778   # 16:9
+
+tokens:
+  colors:   # theme1 (WPS), 禁止改动
+    dk1: sys:000000
+    lt1: sys:FFFFFF
+    dk2: "#44546A"
+    lt2: "#E7E6E6"
+    accent1: "#4874CB"   # 蓝字段/引线
+    accent2: "#EE822F"
+    accent3: "#F2BA02"
+    accent4: "#75BD42"
+    accent5: "#30C0B4"
+    accent6: "#E54C5E"
+    brand_red: "#C00000"     # 实测主强调色: 文本413处/填充51处; 变体 #CC0000
+    body_dark: "#1D1D1A"     # 灰黑正文
+    pale_fills: ["#FFF4F4", "#FFF3F3", "#FDE8EC", "#FDF2EA", "#E0F0E3"]  # 卡片浅底
+    chip_colors: ["#1574FC", "#FF881C", "#1DA166", "#6E4FD3"]            # 数据页圆点/胶囊
+    contrast_whitelist:      # 生成时仅允许这些 文字色@背景 组合 (WCAG)
+      - {fg: "#000000", bg: "#FFFFFF", ratio: 21.0}
+      - {fg: "#1D1D1A", bg: "#FFFFFF", ratio: 16.9}
+      - {fg: "#C00000", bg: "#FFFFFF", ratio: 6.4}
+      - {fg: "#FFFFFF", bg: "#C00000", ratio: 6.4}
+      - {fg: "#C00000", bg: "#FDE8EC", ratio: 5.4}
+      - {fg: "#4874CB", bg: "#FFFFFF", ratio: 4.5, note: "仅≥14pt或加粗"}
+      - {fg: "#595959", bg: "#FFFFFF", ratio: 5.0, note: "次要注释"}
+      - {fg: "#FFFFFF", bg: "#1574FC", ratio: 4.3, note: "大字/加粗专用"}
+  fonts:
+    cjk: 微软雅黑           # 实测2555 runs, 唯一正文中文字体
+    latin: Arial
+    theme_ea: 微软雅黑       # +mj-ea/+mn-ea 均解析为微软雅黑
+    legacy_seen: [Times New Roman]   # 存量遗留, 新内容禁用
+    fallback_chain: [微软雅黑, PingFang SC, Arial]  # 缺字体按此回退, 禁止随机替换
+  sizes_pt:   # 模板实测档位(直方图): 44 / 24 / 20 / 16 / 14 / 12; 图形内微标 7-10 为存量
+    cover_title: 44
+    closing_title: 44
+    toc_word: 80
+    content_title: 24
+    summary_title: 20
+    lead: 16
+    body: [12, 14, 16]
+    micro_legacy: 10   # 仅存量密集图形内, 新内容禁用
+    floor_new_content:   # 模板例外声明: 模板正文下限12pt低于全局14.25pt线, 生成下限:
+      body: 12
+      caption: 12
+      title: 24
+
+layouts:   # 30个版式中实际使用6个; 生成时一律以「复制模板原页」方式复用, 不得新建版式
+  L1_cover:   {part: slideLayout1,  name: 标题幻灯片, master: slideMaster1, used_by_slides: [1]}
+  L14_blank:  {part: slideLayout14, name: 1_空白页,  master: slideMaster1, used_by_slides: [2, 21, 28]}
+  L15_title_only: {part: slideLayout15, name: 仅标题v2, master: slideMaster2, used_by_slides: [3-20, 29-49, 51-55], note: 主力内容版式(44页)}
+  L25_title_only: {part: slideLayout25, name: 仅标题v2(副本), master: slideMaster5, used_by_slides: [22-26], chrome_same_as: L15}
+  L24_title_only: {part: slideLayout24, name: 仅标题v2(副本), master: slideMaster4, used_by_slides: [27], logo: logo_lockup_alt.png}
+  L22_blank:  {part: slideLayout22,  name: 空白, master: slideMaster3, used_by_slides: [50]}
+
+chrome:   # 固定壳层: 全部在 layout/master 层, 生成时不可动. 校验=对应版式XML部件哈希与template.pptx一致
+  owner: layout   # L15/24/25 各自携带同一套
+  items:
+    - {id: header_band,   shape: 图片 6,    part_emu: [0, 580235, 12192000, 260474],   n: [0.0, 0.0846, 1.0, 0.038], asset: header_band.jpeg,   role: 页眉红色细带}
+    - {id: logo_lockup,   shape: 图片 3,    part_emu: [8739505, 144780, 3292475, 786130], n: [0.7168, 0.0211, 0.27, 0.1146], asset: logo_lockup_content.png, role: 右上联通品牌组合标, aspect: 4.19:1}
+    - {id: header_flag,   shape: 矩形 5,    part_emu: [5080, 48740, 99695, 792000],    n: [0.0004, 0.0071, 0.0082, 0.1155], fill: "#C00000", role: 左缘红色竖标}
+    - {id: header_line,   shape: 直接连接符 1, part_emu: [130175, 50165, 0, 790575],   n: [0.0107, 0.0073, 0.0, 0.1153], role: 头部竖分隔线}
+    - {id: header_titlezone, shape: 标题 4, part_emu: [0, 635, 1167130, 840740],       n: [0.0, 0.0001, 0.0957, 0.1226], role: 头部左块(无填充)}
+    - {id: page_number,   shape: 文本框 8,  part_emu: [11140440, 6432550, 792480, 275590], n: [0.9137, 0.938, 0.065, 0.0402], role: 右下页码}
+  overlap_rule: 新增形状不得进入 y<840709EMU(n<0.1225) 的页眉区(标题band 例外, 见 slots) 或 y>6432550EMU 且 x>10900000EMU 的页码区
+
+slots:   # 内容槽位. struct: textbox=惰性图形(按名称/几何匹配填充) / ph=真占位符 / picture / table / media
+  cover:   # slide1, L1
+    - {id: cover_title,   shape_re: "文本框 1",  struct: textbox, emu: [1510030, 2226945, 10075545, 1106805], font: {sz: 44, b: true, cjk: 微软雅黑, color: "#C00000"}, capacity: {chars_per_line: 25, lines: 2}, overflow: 拆页或缩至36pt仍不许<32}
+    - {id: cover_speaker, shape_re: "Text Box 7", struct: textbox, emu: [1892079, 4279159, 4112684, 1003935], font: {sz: 22, color: "#000000"}, capacity: {lines: 2}, role: 单位+讲者}
+    - {id: cover_date,    shape_re: "Text Box 7$", struct: textbox, emu: [1892714, 5351472, 2104813, 462915], font: {sz: 22, color: "#000000"}, role: 年月}
+    - {id: cover_line,    shape_re: "Line 6", struct: textbox, emu: [1510291, 2820980, 0, 2995235], role: 标题左侧红色竖线(随标题高度伸缩)}
+    - {id: cover_logo,    struct: picture, emu: [7558405, 452120, 4368800, 1043305], asset: logo_lockup_content.png, crop_contract: none_forbidden}
+  toc:     # slides 2/21/28, L14
+    - {id: toc_redbar,   shape_re: "矩形 1", struct: textbox, emu: [3433292, 1669505, 114300, 4104000], fill: "#C00000", role: 固定竖条}
+    - {id: toc_word,     group: 组合 8, role: 「目 录/CONTENTS」图形组(含装饰), struct: textbox(group)}
+    - {id: toc_item_row, group_re: "组合 (4|7|18)", struct: textbox(group), emu: [4117975, 2162810, 5973445, 657225], count: 3, role: 章节行: 序号+章名(高亮当章), pitch≈840740-1597660EMU}
+    - {id: toc_sublist,  shape_re: "文本框 6", struct: textbox, emu: [5810885, 2896870, 4064000, 533400], font: {sz: 12, color: "#000000"}, role: 当章小节列表}
+  content: # slides L15/24/25 (44+页主力)
+    - {id: title_band, shape_re: "Shape 3532", struct: textbox, emu: [363322, 157087, 10747722, 469265], font: {sz: 24, b: true, color: tx1}, capacity: {chars_per_line: 35, lines: 1}, rule: "章节号+断言句, ≤34字, 禁句号结尾"}
+    - {id: lead_text,  struct: textbox, emu_ref: slide5_文本框13, emu: [492760, 1007110, 11136630, 1568450], font: {sz: 16, color: accent1}, capacity: {chars_per_line: 54, lines: 3}, role: 导语/核心判断}
+    - {id: body_zone,  struct: textbox, zone_emu: [363220, 1007110, 11465560, 5000000], font: {sz: [12,14,16], color: [tx1, "#1D1D1A"]}, rule: 卡片/图示/图文并排均在页眉带之下、y>6314400EMU 页脚线之上布置}
+    - {id: note_line,  struct: textbox, emu_ref: slide5_文本框14/31, font: {sz: 14, color: "#1D1D1A"}, role: 底部出处/注释}
+    - {id: img_slot,   struct: picture, crop_contract: content_screenshot, min_px_w: 800}
+    - {id: tbl_slot,   struct: table,   grids: [4x4, 5x4, 6x4, 6x5, 9x3, 10x11], cell: {sz: [12,14], lines: 2, chars: 40}}
+    - {id: media_slot, struct: media,   rule: 视频形状保持原 w/h/x/y, 不许替换为图片}
+  closing: # slide50, L22
+    - {id: closing_text, shape_re: "文本框 2", struct: textbox, emu: [459740, 2115820, 11272520, 2676525], font: {sz: [44, 40], color: "#C00000"}, role: 金句式收束(主句44+副句40)}
+    - {id: closing_logo, struct: picture, emu: [7558405, 452120, 4368800, 1043305], asset: logo_lockup_content.png}
+
+crop_contracts:
+  logo_lockup: {fit: contain, crop: forbidden, anchor: layout-fixed, aspect: 4.19, note: 联通+数智公司组合标, 任何情况下不裁剪不变形不重着色}
+  header_band: {fit: stretch-fixed, crop: forbidden, note: 随版式固化, 生成不触碰}
+  content_screenshot: {fit: contain, must_keep: [界面文字, 图表坐标轴与图例, 产品Logo], may_crop: [背景留白], anchor: center, min_px: 800, aspect: free}
+  content_diagram: {fit: contain, must_keep: [全部标注文字], may_crop: [外缘留白], anchor: center, min_px: 1200}
+
+content_rules:
+  title_role: assertion   # Assertion-Evidence: 「1.1 小节号+短语: 一句完整判断」; 新标题必须给结论而非话题词
+  narrative_arc: [封面(主题+单位+年月), 目录(每部分前重复, 高亮当章), 编号小节内容页(2-12页/节), 节末小结页(20pt「小结」), 收束金句页(44pt红), 附录页(「附：」前缀)]
+  density_tiers:
+    light:  {shapes: "≤10", body_pt: 16, example: [5, 18, 24]}
+    medium: {shapes: "11-30", body_pt: [14, 16], example: [3, 4, 11, 25, 40]}
+    heavy:  {shapes: ">30", body_pt: [12, 14], example: [23, 30, 33, 55], rule: 密集图形内微标为存量, 新内容仍须≥12pt}
+  tone: [正式短句, 断言句标题, 高频数字锚点(百分比/规模), 「：」引出结论, 金句仅收束页]
+  per_page_caps: {body_lines: 14, list_items: 5, item_words: 8, card_text: "≤2行/≤40字"}
+
+constraints:
+  hard:
+    - 只允许以 assets/template.pptx 为基复制页面; 禁止从零新建母版/版式
+    - 禁止改动 theme1 色板与字体栈; 禁止移动/替换 chrome 清单内对象
+    - 未登记于 assets/index.json 的图片/logo 禁止使用
+    - 溢出策略: 拆页 > 精简文案 > 增大容器; 禁止缩字号硬塞(新内容下限12pt)
+    - 表格/图示保持原生 OOXML 结构; 本模板无 SmartArt/图表, 不得引入截图替代
+    - 视频对象(untouchables)原样保留
+  known_exceptions:
+    - 模板正文存在 7-12pt 存量小字(密集自绘图示), 视为历史遗留, 新内容一律≥12pt
+    - 部分表页(38/41/44)标题用真占位符且字号14-16pt, 与 title_band 规则不一致 → 新表页仍用 24pt title_band
+    - master2 bodyStyle lvl1 defRPr=32pt 与实际使用(12-16pt)不符, 以实测为准
+    - 未验证项(需人工确认): PowerPoint 原生重存后的渲染一致性; 微软雅黑在本机缺失时的字宽差异

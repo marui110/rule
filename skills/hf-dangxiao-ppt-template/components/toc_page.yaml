@@ -1,0 +1,11 @@
+id: toc_page
+source_example: slide2 (21/28 同构)
+struct: 图形组 (textbox/group, 非占位符)
+geometry:
+  redbar: {emu: [3433292, 1669505, 114300, 4104000], fill: "#C00000"}
+  word_group: {name: 组合 8, emu: [120925, 1132267, 3240364, 1938992], role: 「目 录」80pt + CONTENTS 装饰组}
+  item_rows: [{name: 组合 4, y: 2162810}, {name: 组合 7, y: 3760470}, {name: 组合 18, y: 4601210}]
+  row_geom: {emu: [4117975, 2162810, 5973445, 656590]}
+  sublist: {name: 文本框 6, emu: [5810885, 2896870, 4064000, 533400], text: {sz: 12, color: "#000000"}}
+rule: 每个部分开始前重复目录页; 当章条目高亮(红/加粗), 他章常规
+generation: 克隆模板目录页(如slide2), 仅改写各 组合 内文字与 文本框 6 小节列表; 行数不足3时删整组(含图形)

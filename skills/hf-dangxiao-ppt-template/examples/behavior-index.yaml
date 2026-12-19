@@ -1,0 +1,16 @@
+# 样例页行为索引 — 蒸馏源页面(非参考图, 是生成时克隆的基底)
+# density: 轻≤10形状 / 中11-30 / 重>30 · title_role 均为 assertion
+base_pages:
+  - {page: 1,  role: 封面,   layout: L1,  density: 轻, usage: 主题44红+单位/讲者22+年月, focus: 左上标题区, whitespace: 右侧留白, notes: true}
+  - {page: 2,  role: 目录,   layout: L14, density: 轻, usage: 每部分前重复; 当章高亮; 三章节行, focus: 中右章节列表}
+  - {page: 5,  role: 内容·图文+视频, layout: L15, density: 轻(7), usage: 标题band+蓝导语+双图/视频+底注, title: "1.1 产业形势分析：Token 成为…度量衡", arc: 第1部分论据}
+  - {page: 14, role: 内容·密集卡片, layout: L15, density: 重(33), usage: 浅红胶囊矩阵+对比栏, size_shift: 重页正文降至12pt(轻页16pt), arc: 论据}
+  - {page: 20, role: 小结,   layout: L15, density: 轻, usage: 20pt「小结」+卡片, arc: 部分收束}
+  - {page: 32, role: 内容·表格对比, layout: L15, density: 轻(3), usage: 标题band+全幅4x4原生表, arc: 产品能力证据}
+  - {page: 30, role: 内容·平台大图, layout: L15, density: 极重(95), usage: 自绘架构/截图墙; 仅当素材真实存在密集架构图时用, 新内容不建议克隆}
+  - {page: 50, role: 收束金句, layout: L22, density: 轻(3), usage: 44/40pt红金句, focus: 居中}
+  - {page: 51, role: 附录表, layout: L15, density: 轻, usage: 「附：」前缀+10x11大表, arc: 附录}
+density_rules_derived:
+  - 同一 L15 版式: 轻页正文16pt/图占比大; 重页正文12-14pt/卡片高度压缩(0.23in胶囊 vs 轻页0.35in条), 标题恒24pt不降
+  - 留白集中侧: 内容页左右缘各留≈3%画布宽(363220EMU); 收束页全页居中留白
+  - 标题位置恒定: title_band 在所有 L15/24/25 页同一几何(20页完全一致)

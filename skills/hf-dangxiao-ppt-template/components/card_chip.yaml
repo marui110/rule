@@ -1,0 +1,20 @@
+id: card_chip
+source_example: slides 11/14/18 roundRect 系列
+struct: textbox(roundRect)
+variants:
+  chip_pale:   # 标签胶囊: 浅红底
+    geometry_examples: {large: {emu_w: 5196840, emu_h: 320040}, small: {emu_w: 859536, emu_h: 210312}}
+    fill: ["#FFF4F4", "#FDE8EC", "#FFF3F3", "#FDF2EA"]
+    adj: roundRect val=50000 (或默认)
+    text: {sz: 12, color: ["#C00000", tx1], lines: 2, chars: 40}
+  dot_colored: # 数据页彩色圆点/胶囊 (slide18)
+    fill: ["#1574FC", "#FF881C", "#1DA166", "#6E4FD3"]
+    text: {sz: 12, color: "#FFFFFF", b: true, lines: 1, chars: 12}
+    contrast_note: "#1574FC底白字4.3:1 → 仅限≥14pt加粗"
+  panel:       # 大信息卡 (slide20/27 组合 8/矩形 11 模式)
+    fill: ["scheme:bg1(白)", "#FFFFFF"]
+    line: {clr: "#C00000", w: 细}
+    text_levels: [{role: 卡片头, sz: 16, b: true, color: "#C00000"}, {role: 卡片文, sz: 14, color: tx1, lines: 4}]
+    shadow: 模板未见统一阴影, 生成时不加
+spacing_rule: 同行卡片等宽等距, 卡间距≥91440EMU(0.1in); 卡片不得进入页眉带/页码区
+overflow: 删文案或减卡数; 禁止缩字号

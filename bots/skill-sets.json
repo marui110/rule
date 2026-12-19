@@ -30,7 +30,15 @@
       "gu-rules-skills-mcps",
       "gu-ship-code-at-scale",
       "intent-routing",
-      "learn-grok-access"
+      "learn-grok-access",
+      "wikiskill-evolve",
+      "wikiskill-maintainer",
+      "wikiskill-proposer",
+      "script-exec-blocked",
+      "search-miss-binary",
+      "spec-literal-execution",
+      "trace-harness-launch-failure",
+      "verify-output-readback"
     ],
     "产品经理": [
       "grok-bot-operating-patterns",
@@ -43,7 +51,15 @@
       "gu-grok-bot-intro",
       "gu-grok-bot-marketing",
       "gu-meet-grok-bot",
-      "intent-routing"
+      "intent-routing",
+      "wikiskill-evolve",
+      "wikiskill-maintainer",
+      "wikiskill-proposer",
+      "script-exec-blocked",
+      "search-miss-binary",
+      "spec-literal-execution",
+      "trace-harness-launch-failure",
+      "verify-output-readback"
     ],
     "解决方案": [
       "grok-bot-team-patterns",
@@ -57,7 +73,16 @@
       "gu-meet-grok-bot",
       "intent-routing",
       "learn-grok-access",
-      "pptagent"
+      "pptagent",
+      "wikiskill-evolve",
+      "wikiskill-maintainer",
+      "wikiskill-proposer",
+      "script-exec-blocked",
+      "search-miss-binary",
+      "spec-literal-execution",
+      "trace-harness-launch-failure",
+      "verify-output-readback",
+      "hf-dangxiao-ppt-template"
     ],
     "前端开发": [
       "grok-build-agent-workflow",
@@ -75,7 +100,15 @@
       "fast-verify",
       "100x-engineer",
       "rust-anything",
-      "clone-website"
+      "clone-website",
+      "wikiskill-evolve",
+      "wikiskill-maintainer",
+      "wikiskill-proposer",
+      "script-exec-blocked",
+      "search-miss-binary",
+      "spec-literal-execution",
+      "trace-harness-launch-failure",
+      "verify-output-readback"
     ],
     "营销市场": [
       "grok-bot-operating-patterns",
@@ -85,7 +118,15 @@
       "gu-grok-bot-for-gtm",
       "gu-grok-bot-marketing",
       "gu-meet-grok-bot",
-      "intent-routing"
+      "intent-routing",
+      "wikiskill-evolve",
+      "wikiskill-maintainer",
+      "wikiskill-proposer",
+      "script-exec-blocked",
+      "search-miss-binary",
+      "spec-literal-execution",
+      "trace-harness-launch-failure",
+      "verify-output-readback"
     ],
     "公文秘书": [
       "ai-adoption-and-durable-skills",
@@ -103,7 +144,15 @@
       "gw-writing",
       "intent-routing",
       "gongwen-polish-templates",
-      "gw-review-three-three"
+      "gw-review-three-three",
+      "wikiskill-evolve",
+      "wikiskill-maintainer",
+      "wikiskill-proposer",
+      "script-exec-blocked",
+      "search-miss-binary",
+      "spec-literal-execution",
+      "trace-harness-launch-failure",
+      "verify-output-readback"
     ],
     "UX设计师": [
       "grok-build-agent-workflow",
@@ -112,7 +161,15 @@
       "gu-coding-agents",
       "gu-grok-build-start",
       "gu-rules-skills-mcps",
-      "intent-routing"
+      "intent-routing",
+      "wikiskill-evolve",
+      "wikiskill-maintainer",
+      "wikiskill-proposer",
+      "script-exec-blocked",
+      "search-miss-binary",
+      "spec-literal-execution",
+      "trace-harness-launch-failure",
+      "verify-output-readback"
     ],
     "材料审查": [
       "ai-adoption-and-durable-skills",
@@ -125,7 +182,15 @@
       "gu-rules-skills-mcps",
       "intent-routing",
       "gongwen-polish-templates",
-      "gw-review-three-three"
+      "gw-review-three-three",
+      "wikiskill-evolve",
+      "wikiskill-maintainer",
+      "wikiskill-proposer",
+      "script-exec-blocked",
+      "search-miss-binary",
+      "spec-literal-execution",
+      "trace-harness-launch-failure",
+      "verify-output-readback"
     ],
     "后端开发": [
       "grok-build-agent-workflow",
@@ -146,7 +211,15 @@
       "fast-verify",
       "100x-engineer",
       "rust-anything",
-      "clone-website"
+      "clone-website",
+      "wikiskill-evolve",
+      "wikiskill-maintainer",
+      "wikiskill-proposer",
+      "script-exec-blocked",
+      "search-miss-binary",
+      "spec-literal-execution",
+      "trace-harness-launch-failure",
+      "verify-output-readback"
     ],
     "架构设计": [
       "grok-build-agent-workflow",
@@ -165,7 +238,15 @@
       "fast-verify",
       "100x-engineer",
       "rust-anything",
-      "clone-website"
+      "clone-website",
+      "wikiskill-evolve",
+      "wikiskill-maintainer",
+      "wikiskill-proposer",
+      "script-exec-blocked",
+      "search-miss-binary",
+      "spec-literal-execution",
+      "trace-harness-launch-failure",
+      "verify-output-readback"
     ],
     "系统测试": [
       "grok-build-agent-workflow",
@@ -175,7 +256,15 @@
       "gu-directing-agents",
       "gu-grok-build-start",
       "gu-rules-skills-mcps",
-      "intent-routing"
+      "intent-routing",
+      "wikiskill-evolve",
+      "wikiskill-maintainer",
+      "wikiskill-proposer",
+      "script-exec-blocked",
+      "search-miss-binary",
+      "spec-literal-execution",
+      "trace-harness-launch-failure",
+      "verify-output-readback"
     ]
   }
 }

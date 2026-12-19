@@ -1,0 +1,12 @@
+id: table_grid
+source_examples: slides 8/16/17/32/35/36/38/41/44/51 (共10张原生表)
+struct: table (原生 a:tbl, 禁止截图替代)
+grids_observed: [[4,4],[5,4],[6,4],[6,5],[9,3],[10,11]]
+geometry_rule: 表体置于 body_zone (x≥363220, y≥1007110, 右缘≤11828780, 底≤6314400 EMU)
+style:
+  header_row: {fill: "#C00000", text: {sz: 12, b: true, color: "#FFFFFF"}}
+  body_cell: {fill: ["scheme:bg1", "#FFF4F4 斑马纹"], text: {sz: 12, color: tx1}}
+  borders: 模板用表内边框线; 生成时克隆源表 tblPr/tcPr 样式, 不自创
+capacity: {chars_per_cell: 40, lines_per_cell: 2}
+generation: 优先克隆模板既有表的 <a:tbl> XML, 改写 <a:t> 并增删 <a:tr> 行(样式继承)
+overflow: 精简单元格文案; 加行需确认底部不越页脚线

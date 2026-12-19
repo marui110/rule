@@ -1,0 +1,10 @@
+id: cover_page
+source_example: slide1
+struct: textbox (L1 版式带 CENTER_TITLE/SUBTITLE 占位符, 但模板实际用自由文本框)
+geometry:
+  title: {emu: [1510030, 2226945, 10075545, 1106805], text: {sz: 44, b: true, color: "#C00000"}}
+  redline: {emu: [1510291, 2820980, 0, 2995235]}
+  org_speaker: {emu: [1892079, 4279159, 4112684, 1003935], text: {sz: 22, color: "#000000"}}
+  date: {emu: [1892714, 5351472, 2104813, 462915], text: {sz: 22, color: "#000000"}}
+  logo: {emu: [7558405, 452120, 4368800, 1043305], asset: logo_lockup_content.png}
+title_pattern: "主题词 副题(空格分隔), ≤25字/行, ≤2行"

@@ -1,0 +1,19 @@
+{
+ "rule": "以下对象在生成/校验中: 不可删除、不可移动、不可替换、不可改色; 版式部件内容以 template.pptx 中对应 part 的 sha256 为基准",
+ "layout_parts_baseline": "见 manifest.json layout_hashes",
+ "chrome_shapes": [
+  {"part": "slideLayout15|24|25", "names": ["图片 6", "图片 3", "标题 4", "直接连接符 1", "矩形 5", "文本框 8"], "why": "页眉带/品牌标/红竖标/分隔线/页码"},
+  {"part": "slideLayout22", "names": ["灯片编号占位符 5"], "why": "页码占位符"}
+ ],
+ "masters": ["slideMaster1-5 全部占位符与txStyles", "theme1.xml 色板与字体方案(另有 theme2-7/themeOverride1 随包保留)"],
+ "videos_untouchable": ["ppt/media/media1.mp4", "ppt/media/media2.mp4", "ppt/media/media3.mp4", "ppt/media/media4.mp4", "ppt/media/media5.mp4", "ppt/media/media6.mp4", "ppt/media/media7.mp4", "ppt/media/media8.mp4", "ppt/media/media9.mp4", "ppt/media/media10.mp4", "ppt/media/media11.mp4", "ppt/media/media12.mp4", "ppt/media/media13.mp4", "ppt/media/media14.mp4", "ppt/media/media15.mp4", "ppt/media/media16.mp4", "ppt/media/media17.mp4", "ppt/media/media18.mp4", "ppt/media/media19.mp4"],
+  "video_host_slides": [5, 12, 15, 42, 45, 47, 48, 55],
+ "video_host_rule": "复制这些模板页时视频部件随行保留; 生成新页若删掉视频, 同时删其 <p:timing> 关联, 否则 PowerPoint 提示修复",
+ "smartart_or_native_chart": "无(已扫描: 0处) — 不存在栅格化禁令对象, 但新图表仍须原生 a:tbl/图表, 禁截图",
+ "animations": {
+  "scan": "模板以装饰性动画为主(ppt/transition+timing 存在), 未见渐进揭示型语义动画链; 生成页不新增动画",
+  "notes": "slide27 存在标题占位符+平台图示组合, 若做渐进演示由讲者手动分步, 非 timing 语义动画 — 需人工确认"
+ },
+ "tags": "ppt/tags/tag1-99.xml 业务元数据(文档标签), 随包保留不触碰",
+ "speaker_notes": {"structure": "50/55 页有备注(讲稿式纯文本段落), 蒸馏为正文骨架+讲稿要点; 生成新页时在 notes 区写入≤200字讲稿, 结构: 一句定场 + 2-3个要点句", "note": "备注全文见 reports/evidence.json slides[].notes"}
+}

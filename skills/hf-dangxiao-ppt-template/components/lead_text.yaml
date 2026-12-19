@@ -1,0 +1,13 @@
+id: lead_text
+source_example: slide5 "文本框 13"
+struct: textbox
+geometry: {emu: [492760, 1007110, 11136630, 1568450], n: [0.0404, 0.1468, 0.9134, 0.2287]}
+style: {fill: noFill}
+text:
+  font_role: lead    # 16pt, scheme:accent1 (#4874CB), 常规
+  align: l
+capacity: {chars_per_line: 54, lines: 3}
+role: 标题下导语, 一句核心判断或定义
+inherit: [16pt, accent1, 位置x0.0404]
+override_allowed: [文本, 行数(≤3), y微移]
+overflow: 精简至≤3行
