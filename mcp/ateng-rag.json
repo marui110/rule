@@ -1,0 +1,34 @@
+{
+  "name": "ateng-rag",
+  "note": "MCP_RAG_READ_ONLY=true：各智能体只读检索；索引写入唯一入口＝agent_KB/scripts/kb-rag-sync.py（数据目录 ~/.local/share/ateng-rag，可由脚本再生，勿备份库本体）。挂载面：Orca 11 bot（bot tools add）＋Claude Code user＋Cursor＋WorkBuddy。上游 atengk/mcp-server-rag（PyPI ateng-mcp-server-rag 1.0.0）。\n换机前置：uv tool install ateng-mcp-server-rag（或 mirrors.aliyun）；索引可再生，禁备份库本体。",
+  "entry": {
+    "command": "/Users/rui/.local/bin/ateng-mcp-server-rag",
+    "args": [
+      "ateng-mcp-server-rag"
+    ],
+    "env": {
+      "MCP_RAG_READ_ONLY": "true",
+      "MCP_RAG_DATA_DIR": "/Users/rui/.local/share/ateng-rag",
+      "HF_ENDPOINT": "https://hf-mirror.com"
+    },
+    "type": "stdio"
+  },
+  "orca_bots": [
+    "个人助理",
+    "产品经理",
+    "解决方案",
+    "UX设计师",
+    "架构设计",
+    "前端开发",
+    "后端开发",
+    "系统测试",
+    "营销市场",
+    "公文秘书",
+    "材料审查"
+  ],
+  "hosts_files": [
+    "~/.claude.json(user)",
+    "~/.cursor/mcp.json",
+    "~/.workbuddy/mcp.json"
+  ]
+}
