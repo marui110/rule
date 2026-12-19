@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""hf-dangxiao-ppt-template validate.py — 质量门禁 (v2)
+"""ltszppt validate.py — 质量门禁 (v2)
 用法: python validate.py deck.pptx [--template assets/template.pptx] [--manifest manifest.json] [--report r.md]
 检查: 版式白名单 / 版式(chrome)部件哈希 / 新写内容溢出 / 页眉页脚侵入 / 字号下限 / 对比度 /
      字体栈 / 视频与图片登记 / 悬空动画. 模板继承件(同名同几何)按模板基线豁免, 仅 title_band 恒查.

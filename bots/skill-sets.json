@@ -82,7 +82,7 @@
       "spec-literal-execution",
       "trace-harness-launch-failure",
       "verify-output-readback",
-      "hf-dangxiao-ppt-template"
+      "ltszppt"
     ],
     "前端开发": [
       "grok-build-agent-workflow",

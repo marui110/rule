@@ -1,9 +1,9 @@
 ---
-name: hf-dangxiao-ppt-template
+name: ltszppt
 description: 用「海锋总党校中青班培训材料」联通模板生成售前方案/上会 PPT。触发短语:「按这个模板做PPT」「用公司模板出演示」「套这个模板」「党校模板/海锋模板」。视觉永远照模板, 内容每次换新。
 ---
 
-# hf-dangxiao-ppt-template
+# ltszppt
 
 蒸馏源: `/Users/rui/Documents/联通资料/方案库/教育/海锋总党校中青班培训材料0529v7.pptx`
 (sha256 1738e73b…963a · 55页 · 16:9 · 主题WPS红黑版) 证据全文: `reports/evidence.json`

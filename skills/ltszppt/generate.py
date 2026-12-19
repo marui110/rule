@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""hf-dangxiao-ppt-template generate.py — 强路生成: 以 assets/template.pptx 为基底复制原页, 只改文本/删形状; 版式/母版/主题原样继承.
+"""ltszppt generate.py — 强路生成: 以 assets/template.pptx 为基底复制原页, 只改文本/删形状; 版式/母版/主题原样继承.
 用法: python generate.py plan.json -o out.pptx [--template 路径]
 plan = {"slides":[ {"from":N, "delete":[name_re,...],
                    "set":[{"slot":"title_band"|"lead_text", "paras":[[str|{t,sz,b,color}]]} |
