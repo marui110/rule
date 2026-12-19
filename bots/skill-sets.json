@@ -38,7 +38,11 @@
       "search-miss-binary",
       "spec-literal-execution",
       "trace-harness-launch-failure",
-      "verify-output-readback"
+      "verify-output-readback",
+      "ponytail",
+      "ponytail-review",
+      "ponytail-audit",
+      "performance-optimization"
     ],
     "产品经理": [
       "grok-bot-operating-patterns",
@@ -59,7 +63,11 @@
       "search-miss-binary",
       "spec-literal-execution",
       "trace-harness-launch-failure",
-      "verify-output-readback"
+      "verify-output-readback",
+      "ponytail",
+      "ponytail-review",
+      "ponytail-audit",
+      "performance-optimization"
     ],
     "解决方案": [
       "grok-bot-team-patterns",
@@ -82,7 +90,11 @@
       "spec-literal-execution",
       "trace-harness-launch-failure",
       "verify-output-readback",
-      "ltszppt"
+      "ltszppt",
+      "ponytail",
+      "ponytail-review",
+      "ponytail-audit",
+      "performance-optimization"
     ],
     "前端开发": [
       "grok-build-agent-workflow",
@@ -108,7 +120,11 @@
       "search-miss-binary",
       "spec-literal-execution",
       "trace-harness-launch-failure",
-      "verify-output-readback"
+      "verify-output-readback",
+      "ponytail",
+      "ponytail-review",
+      "ponytail-audit",
+      "performance-optimization"
     ],
     "营销市场": [
       "grok-bot-operating-patterns",
@@ -126,7 +142,11 @@
       "search-miss-binary",
       "spec-literal-execution",
       "trace-harness-launch-failure",
-      "verify-output-readback"
+      "verify-output-readback",
+      "ponytail",
+      "ponytail-review",
+      "ponytail-audit",
+      "performance-optimization"
     ],
     "公文秘书": [
       "ai-adoption-and-durable-skills",
@@ -152,7 +172,11 @@
       "search-miss-binary",
       "spec-literal-execution",
       "trace-harness-launch-failure",
-      "verify-output-readback"
+      "verify-output-readback",
+      "ponytail",
+      "ponytail-review",
+      "ponytail-audit",
+      "performance-optimization"
     ],
     "UX设计师": [
       "grok-build-agent-workflow",
@@ -169,7 +193,11 @@
       "search-miss-binary",
       "spec-literal-execution",
       "trace-harness-launch-failure",
-      "verify-output-readback"
+      "verify-output-readback",
+      "ponytail",
+      "ponytail-review",
+      "ponytail-audit",
+      "performance-optimization"
     ],
     "材料审查": [
       "ai-adoption-and-durable-skills",
@@ -190,7 +218,11 @@
       "search-miss-binary",
       "spec-literal-execution",
       "trace-harness-launch-failure",
-      "verify-output-readback"
+      "verify-output-readback",
+      "ponytail",
+      "ponytail-review",
+      "ponytail-audit",
+      "performance-optimization"
     ],
     "后端开发": [
       "grok-build-agent-workflow",
@@ -219,7 +251,11 @@
       "search-miss-binary",
       "spec-literal-execution",
       "trace-harness-launch-failure",
-      "verify-output-readback"
+      "verify-output-readback",
+      "ponytail",
+      "ponytail-review",
+      "ponytail-audit",
+      "performance-optimization"
     ],
     "架构设计": [
       "grok-build-agent-workflow",
@@ -246,7 +282,11 @@
       "search-miss-binary",
       "spec-literal-execution",
       "trace-harness-launch-failure",
-      "verify-output-readback"
+      "verify-output-readback",
+      "ponytail",
+      "ponytail-review",
+      "ponytail-audit",
+      "performance-optimization"
     ],
     "系统测试": [
       "grok-build-agent-workflow",
@@ -264,7 +304,11 @@
       "search-miss-binary",
       "spec-literal-execution",
       "trace-harness-launch-failure",
-      "verify-output-readback"
+      "verify-output-readback",
+      "ponytail",
+      "ponytail-review",
+      "ponytail-audit",
+      "performance-optimization"
     ]
   }
 }
