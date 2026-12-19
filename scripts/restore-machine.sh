@@ -28,6 +28,9 @@ run "python3 '$SKILL/scripts/skill-audit.py'"
 say "5. MCP 注册（合并写 ~/.claude.json，已有键跳过）"
 run "python3 '$RULE/scripts/restore-mcp.py' --canonical '$RULE/mcp/canonical.json' $D"
 
+say "5.5 ateng-rag 三面配置与挂载提示（幂等，详见 mcp/ateng-rag.json）"
+run "python3 '$RULE/scripts/restore-ateng-rag.py' $D"
+
 say "6. bot 编制（Orca 安全设计：创建卡必须人按，此处逐条打印命令）"
 python3 - "$RULE/bots/manifest.json" <<'PY'
 import json,sys
