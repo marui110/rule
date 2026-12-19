@@ -20,5 +20,5 @@ if not dry and "ateng-rag" not in subprocess.run(["claude","mcp","get-json","ate
     print("  claude user:", "ok" if r.returncode==0 else r.stderr[:80])
 print("  Orca 侧（逐 bot，创建后执行）:")
 for b in spec["orca_bots"]:
-    print(f'    orca bot tools add "env MCP_RAG_READ_ONLY=true uvx ateng-mcp-server-rag" --name ateng-rag --bot "{b}"')
+    print(f'    orca bot tools add "env MCP_RAG_READ_ONLY=true MCP_RAG_DATA_DIR=/Users/rui/.local/share/ateng-rag HF_ENDPOINT=https://hf-mirror.com /Users/rui/.local/bin/ateng-mcp-server-rag" --name ateng-rag --bot "{b}"')
 print("  索引重建：uvx --from ateng-mcp-server-rag python ~/Documents/我的代码/agent_KB/scripts/kb-rag-sync.py")

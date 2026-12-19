@@ -1,6 +1,6 @@
 {
   "name": "ateng-rag",
-  "note": "MCP_RAG_READ_ONLY=true：各智能体只读检索；索引写入唯一入口＝agent_KB/scripts/kb-rag-sync.py（数据目录 ~/.local/share/ateng-rag，可由脚本再生，勿备份库本体）。挂载面：Orca 11 bot（bot tools add）＋Claude Code user＋Cursor＋WorkBuddy。上游 atengk/mcp-server-rag（PyPI ateng-mcp-server-rag 1.0.0）。\n换机前置：uv tool install ateng-mcp-server-rag（或 mirrors.aliyun）；索引可再生，禁备份库本体。",
+  "note": "MCP_RAG_READ_ONLY=true：各智能体只读检索；索引写入唯一入口＝agent_KB/scripts/kb-rag-sync.py（数据目录 ~/.local/share/ateng-rag，可由脚本再生，勿备份库本体）。挂载面：Orca 11 bot（bot tools add）＋Claude Code user＋Cursor＋WorkBuddy。上游 atengk/mcp-server-rag（PyPI ateng-mcp-server-rag 1.0.0）。\n换机前置：uv tool install ateng-mcp-server-rag（或 mirrors.aliyun）；索引可再生，禁备份库本体。\n坑录（12-19 实测）：Orca bot tools 命令必须内嵌 MCP_RAG_DATA_DIR——stdio 进程默认拿启动目录相对 .rag_data，缺 env 即查空库（本会话实锤：同题 FTS5 命中3页 vs MCP 返回[]）。",
   "entry": {
     "command": "/Users/rui/.local/bin/ateng-mcp-server-rag",
     "args": [
