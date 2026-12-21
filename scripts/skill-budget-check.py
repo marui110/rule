@@ -15,7 +15,7 @@ HOSTS = {'claude': '~/.claude/skills', 'cursor': '~/.cursor/skills',
 CORE_FILE = '/Users/rui/Documents/我的代码/rule/skills/host-core.json'
 SCRIPTS = ['/Users/rui/Documents/我的代码/rule/scripts/deliver-guard.py',
            '/Users/rui/Documents/我的代码/rule/scripts/office-write-guard.py']
-SETTINGS = {'claude': '~/.claude/settings.json', 'workbuddy': '~/.workbuddy/settings.json'}
+SETTINGS = {'claude': '~/.claude/settings.json', 'workbuddy': '~/.workbuddy/settings.json'}  # Grok 不装办公闸（12-21 主人裁定）
 
 
 def desc_of(f):

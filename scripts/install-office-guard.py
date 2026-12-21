@@ -11,9 +11,10 @@ import json, os, shutil, subprocess, sys, time
 RULE = '/Users/rui/Documents/我的代码/rule'
 VENV = os.path.expanduser('~/.orca/tools/ppt-venv')
 HOOK = f'{RULE}/scripts/office-write-guard.py'
+# 2026-12-21 主人裁定：Grok Build 不装办公闸（只保留 KB 钩子与技能埋点），故此处只覆盖 Claude/Orca 与 WorkBuddy。
+# 如需恢复 Grok：把 ~/.grok/hooks/kb.json 加进本列表，并同步 [compat.claude] hooks 取值。
 SETTINGS_LIST = [os.path.expanduser('~/.claude/settings.json'),      # Claude Code + 全部 Orca bot
-                 os.path.expanduser('~/.workbuddy/settings.json'),  # WorkBuddy（同套 hook schema）
-                 os.path.expanduser('~/.grok/hooks/kb.json')]  # Grok Build（顶层同为 hooks 字典）
+                 os.path.expanduser('~/.workbuddy/settings.json')]   # WorkBuddy（同套 hook schema）
 DRY = '--dry-run' in sys.argv
 
 
