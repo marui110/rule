@@ -1,6 +1,7 @@
 ---
 description: UI 设计交互规范 — token 命名、排版、hover、品牌色分离（跨项目通用）
-alwaysApply: true
+globs: **/*.tsx,**/*.jsx,**/*.vue,**/*.css
+alwaysApply: false
 ---
 
 # UI 交互规范

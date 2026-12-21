@@ -1,6 +1,8 @@
 ---
 name: pptagent
-description: Create and revise editable PowerPoint presentations from a brief using HTML slide sources, rendering, and visual review. Use when the requested deliverable is a PPTX deck. The host authors the slides; text-only hosts can use an external visual reviewer.
+description: >-
+  Create and revise editable PowerPoint presentations from a brief using HTML slide sources, rendering, and visual review. Use when the requested deliverable is a PPTX deck.
+
 ---
 
 # PPTAgent
@@ -55,3 +57,9 @@ live in `config.example.yaml`.
 Commands take `--workspace` with an absolute path and emit JSON. Use `--help`
 for arguments. A successful delivery includes a current `final-report.json`.
 Keep API keys in environment variables or the skill's `.env`, outside artifacts.
+
+## 何时使用（触发与边界全文）
+
+The host authors the slides
+
+text-only hosts can use an external visual reviewer.

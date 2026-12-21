@@ -1,12 +1,8 @@
 ---
 name: open-code-review-delegate
-description: >
-  Review workspace changes, PRs, commits, or branch comparisons with the
-  host agent's model. OCR's CLI selects files and resolves rules; the host
-  reviews them for defects and explains changes that affect users or callers.
-  Use when the user has no separate API key for OCR or wants to reuse their
-  coding-agent subscription or model setup. For OCR's full native pipeline
-  with its own model provider, choose open-code-review instead.
+description: >-
+  Review workspace changes, PRs, commits, or branch comparisons with the host agent's model.
+
 license: Apache-2.0
 compatibility: >
   Requires the `ocr` CLI installed (via `npm install -g
@@ -221,3 +217,9 @@ other JSON fields must require a JSON-capable CLI instead: verify with
 ```bash
 npm install -g @alibaba-group/open-code-review
 ```
+
+## 何时使用（触发与边界全文）
+
+OCR's CLI selects files and resolves rules
+
+the host reviews them for defects and explains changes that affect users or callers. Use when the user has no separate API key for OCR or wants to reuse their coding-agent subscription or model setup. For OCR's full native pipeline with its own model provider, choose open-code-review instead.

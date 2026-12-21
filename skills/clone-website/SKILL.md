@@ -1,6 +1,8 @@
 ---
 name: clone-website
-description: Rebuild existing web pages as working local code, matching their real content, assets, responsive layout, and interactions. Use for website cloning, replication, or reverse engineering, including Framer sites and animated pages.
+description: >-
+  Rebuild existing web pages as working local code, matching their real content, assets, responsive layout, and interactions.
+
 ---
 
 # Clone a website
@@ -59,3 +61,9 @@ Run the project's production check. Completion requires a successful build **and
 ## Deliver
 
 Return preview/run instructions, the source-to-local route map, representative desktop/mobile comparisons, checks actually run, and remaining visual/functional gaps. Keep reference clones in separate apps when maintaining the reusable template.
+
+## 何时使用（触发与边界全文）
+
+Use for website cloning, replication, or reverse engineering, including Framer sites and animate
+
+d pages.

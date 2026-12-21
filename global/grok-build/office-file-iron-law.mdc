@@ -1,0 +1,14 @@
+---
+description: 办公文件编辑铁律（Word/PPT/Excel）— 主人 2026-12-21 定为铁律，全员生效
+globs: **/*.docx,**/*.pptx,**/*.xlsx,**/*.doc,**/*.ppt,**/*.xls
+alwaysApply: false
+---
+
+# 办公文件编辑铁律（不得再犯）
+
+1. **改前必备份**：写任何 `.docx/.pptx/.xlsx/.doc/.ppt/.xls` 之前，先复制现件（时间戳命名）并给出回滚路径；文件被 Office 打开（同目录存在 `~$名` 锁、有 Office 进程句柄、`lsof` 命中）时**不得写入**。
+2. **发现不同即禁改**：写前必须比对"现件 vs 上次交付基线"——
+   `python3 /Users/rui/Documents/我的代码/rule/scripts/deliver-guard.py check <文件>`
+   报 `DIRTY` 说明主人已改过：先 `diff <文件>` 取主人改动区（docx 段落/表格行、pptx 每页形状文本、xlsx 单元格），这些单元**不得覆盖、不得重写、不得"顺手优化"**，只能在未变更区增量改；禁止用脚本重新生成的整份文件覆盖现件。
+3. 交付成功后 `mark <文件> --note '...'` 刷新基线；主人要求回退时原样回退。
+4. 本文件是规则面；机械执行由 PreToolUse/PostToolUse 钩子 `rule/scripts/office-write-guard.py` 在 Claude Code／Orca bot／WorkBuddy 三处 settings.json 中强制。

@@ -1,6 +1,7 @@
 ---
 description: 跨 Agent 全局规范入口 — Grok Build / Claude Desktop 路径与优先级
-alwaysApply: true
+globs: **/AGENTS.md,**/CLAUDE.md,**/.cursor/rules/**
+alwaysApply: false
 ---
 
 # 跨 Agent 规范入口

@@ -1,6 +1,7 @@
 ---
 description: 交互性能 — 避免伪导航、减少 DB 往返、即时反馈（跨项目通用）
-alwaysApply: true
+globs: **/*.tsx,**/*.jsx,**/*.vue,**/*.css
+alwaysApply: false
 ---
 
 # 交互性能

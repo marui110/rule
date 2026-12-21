@@ -1,13 +1,8 @@
 ---
 name: open-code-review
-description: >
-  Review workspace changes, PRs, commits, or branch comparisons with OCR's
-  native review pipeline and independently configured model provider.
-  Produces line-level findings and explains the behavior and impact of
-  committed changes by default. Fixes code only when requested. Use when
-  the user wants native mode or has an OCR provider configured. To use the
-  host agent's model without separate OCR credentials, choose
-  open-code-review-delegate instead.
+description: >-
+  Review workspace changes, PRs, commits, or branch comparisons with OCR's native review pipeline and independently configured model provider.
+
 license: Apache-2.0
 compatibility: >
   Requires the `ocr` CLI installed (via `npm install -g
@@ -227,3 +222,9 @@ Verify connectivity with `ocr llm test`. If credentials are needed for native mo
 - Full docs: https://github.com/alibaba/open-code-review
 - NPM package: https://www.npmjs.com/package/@alibaba-group/open-code-review
 - Issue tracker: https://github.com/alibaba/open-code-review/issues
+
+## 何时使用（触发与边界全文）
+
+Produces line-level findings and explains the behavior and impact of committe
+
+d changes by default. Fixes code only when requested. Use when the user wants native mode or has an OCR provider configured. To use the host agent's model without separate OCR credentials, choose open-code-review-delegate instead.

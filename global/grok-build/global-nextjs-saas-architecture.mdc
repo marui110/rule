@@ -1,6 +1,7 @@
 ---
 description: Next.js SaaS 应用架构约束 — Server Component、Action、lib 分层（跨项目通用）
-alwaysApply: true
+globs: **/next.config.*,**/app/**,**/pages/**
+alwaysApply: false
 ---
 
 # Next.js SaaS 架构

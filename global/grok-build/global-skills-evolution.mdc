@@ -1,6 +1,7 @@
 ---
 description: 全局 Skills 自进化 — 权威源、同步、何时写回 skill
-alwaysApply: true
+globs: **/SKILL.md,**/skills/**
+alwaysApply: false
 ---
 
 # Skills 自进化

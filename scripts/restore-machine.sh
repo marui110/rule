@@ -42,6 +42,23 @@ PY
 say "7. bot 技能装载（主副本 rule/skills → 各 bot skills/ + .claude/.agents 软链；须在 bot 建好后跑）"
 run "python3 '$RULE/scripts/restore-bot-skills.py' $D"
 
+# 办公文件编辑铁律钩子（Word/PPT/Excel 写入前查占用＋备份＋主人改动区拦截）
+run "python3 '$RULE/scripts/install-office-guard.py'"
+
+# SOUL 公共条款由共享真相源渲染（改条款只改 rule/global/shared-clauses.md）
+run "python3 '$RULE/scripts/render-souls.py' --apply --mirror-homes"
+# 技能使用埋点：两周后用 skill-usage-report.py 按热度裁剪（数据 ~/.orca/skill-usage.jsonl）
+run "python3 '$RULE/scripts/skill-usage-report.py' --days 14 || true"
+
+# 每宿主技能核心清单（claude/cursor 用 host-core.json，grok 用更小的 host-core.grok.json）
+run "python3 '$RULE/scripts/apply-host-skill-core.py' --hosts '$HOME/.claude/skills' '$HOME/.cursor/skills' --apply"
+run "python3 '$RULE/scripts/apply-host-skill-core.py' --core-file '$RULE/skills/host-core.grok.json' --hosts '$HOME/.grok/skills' --apply"
+
+# 规则面镜像（grok-build 源 → ~/.cursor/rules）＋上下文预算体检
+run "cp -f '$RULE'/global/grok-build/*.mdc '$HOME/.cursor/rules/'"
+run "python3 '$RULE/scripts/apply-grok-skill-ignore.py'"   # Grok 清单是多根并集，须按名字 ignore
+run "python3 '$RULE/scripts/skill-budget-check.py' --quiet"
+
 say "8. 人工清单"
 cat <<'MAN'
   [ ] sudo ln -sfn "/Applications/Grok Build.app/Contents/Resources/app/bin/grok-build" /usr/local/bin/grok-build

@@ -1,6 +1,7 @@
 ---
 description: UI Skills（ibelick/ui-skills）— 识别到设计意图时自动启动路由，适用于 code 下全项目
-alwaysApply: true
+globs: **/*.html,**/*.css,**/*.tsx,**/*.jsx,**/*.vue
+alwaysApply: false
 ---
 
 # UI Skills（ibelick/ui-skills）

@@ -1,6 +1,7 @@
 ---
 description: 动效约束 — reduced motion、CSS vs framer 分工（跨项目通用）
-alwaysApply: true
+globs: **/*.tsx,**/*.jsx,**/*.css,**/*.svelte
+alwaysApply: false
 ---
 
 # 动效约束

@@ -1,6 +1,7 @@
 ---
 description: Agent 项目脚手架结构 — 新建以 Agent 编排为主的项目时的目录、职责分离与交付约定
-alwaysApply: true
+globs: **/AGENTS.md,**/README.md
+alwaysApply: false
 ---
 
 # Agent 项目创建结构
