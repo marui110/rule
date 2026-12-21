@@ -30,9 +30,16 @@ TOOLS = ('Write', 'Edit', 'MultiEdit', 'NotebookEdit', 'Bash')
 OFFICE = re.compile(r'(/[^\s"\'`|&;()<>*?]+?\.(?:docx|pptx|xlsx|doc|ppt|xls))', re.I)
 OFF_EXT = re.compile(r'\.(docx|pptx|xlsx|doc|ppt|xls)$', re.I)
 # 仅当命令里有"写"迹象时才拦；cat/grep/ls/md5/shasum 等只读不拦
-WRITE_HINT = re.compile(
-    r'(>>?\s|\bcp\b|\bmv\b|\btee\b|\brsync\b|\bscp\b|\bdd\b|\binstall\b|sed\s+-i'
-    r'|\.save\(|Document\(|Presentation\(|Workbook\(|zipfile|shutil\.copy|tar\s+-[a-z]*x|git\s+checkout)', re.I)
+WRITE_DIRECT = re.compile(
+    r"(>>?\s|\bcp\b|\bmv\b|\btee\b|\brsync\b|\bscp\b|\bdd\b|\binstall\b|sed\s+-i"
+    r"|zipfile|shutil\.copy|tar\s+-[a-z]*x|git\s+checkout|open\([^)]*,\s*['\"][wa])", re.I)
+# python-docx / pptx / openpyxl 光读取不算写：要同段里真的出现保存动作才算
+LOADER = re.compile(r'(Document\(|Presentation\(|Workbook\(|zipfile\.ZipFile\()', re.I)
+SAVER = re.compile(r"(\.save\(|save_?as|writestr|ZipFile\([^)]*,\s*['\"]w)", re.I)
+
+
+def has_write(seg):
+    return bool(WRITE_DIRECT.search(seg)) or (bool(LOADER.search(seg)) and bool(SAVER.search(seg)))
 
 
 def pick(d, keys):
@@ -50,6 +57,30 @@ def input_of(ev):
     return pick(ev, ('tool_input', 'toolInput', 'input', 'params', 'arguments')) or {}
 
 
+def shell_segments(cmd):
+    """按 shell 分隔符切段，引号内的 ; && || 不切（否则 python -c 里的语句被拆散）。"""
+    out, buf, q = [], [], None
+    i = 0
+    while i < len(cmd):
+        c = cmd[i]
+        if q:
+            buf.append(c)
+            if c == q and cmd[i - 1] != '\\':
+                q = None
+        elif c in ('"', "'"):
+            q = c; buf.append(c)
+        elif c == ';' or c == '\n':
+            out.append(''.join(buf)); buf = []
+        elif cmd[i:i + 2] in ('&&', '||'):
+            out.append(''.join(buf)); buf = []; i += 2
+            continue
+        else:
+            buf.append(c)
+        i += 1
+    out.append(''.join(buf))
+    return out
+
+
 def paths_from(ev):
     ti = input_of(ev)
     name = tool_of(ev)
@@ -58,10 +89,10 @@ def paths_from(ev):
     else:
         cmd = ti.get('command', '') or ''
         raw = []
-        for s in re.split(r';|&&|\|\||\n', cmd):
+        for s in shell_segments(cmd):
             if GUARD in s or 'office-write-guard.py' in s or 'skill-usage-log.py' in s:
                 continue
-            if not WRITE_HINT.search(s):
+            if not has_write(s):
                 continue
             raw += OFFICE.findall(s)
     return [os.path.abspath(os.path.expanduser(r)) for r in raw if r and OFF_EXT.search(r)]
